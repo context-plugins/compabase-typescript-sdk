@@ -1,0 +1,20 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { errorDataSchema, type ErrorData } from "./error-data.js";
+
+/** Domain error payload set by the handler. */
+export type Data = {
+  /** Human-readable message (used by 401 responses). */
+  message?: string;
+  error?: ErrorData;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const dataSchema: Schema<Data> = s.object<Data>(
+  {
+    message: s.optional(s.string()),
+    error: s.optional(s.lazy(() => errorDataSchema)),
+  },
+  { additionalProperties: s.json() },
+);

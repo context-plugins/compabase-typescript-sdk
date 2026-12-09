@@ -1,0 +1,70 @@
+{
+  "name": "compabase",
+  "version": "1.0.0",
+  "description": "### Introduction\nVersioned JSON API for Polish company data: KRS search and full profiles, CEIDG (sole\nproprietors) by NIP, financial statements and document inventory, peer statistics,\ncompany connections, news/UGC, Warsaw Stock Exchange (GPW) listings, and watchlist management.\n\n### Base URL\n`https://compabase.com/api/v1/`\n\n### Authentication\nSend your key in header `X-API-Key: ` or `Authorization: Bearer `.\n\nAPI keys are self-service: create a free account, then generate and manage your keys in the\nAPI key dashboard.\nUsage is billed according to your plan. See the\npricing page for details.\n\nAuthenticated requests return **contact email** on company profiles and search rows when\navailable (same data as the logged-in web UI). Public unauthenticated site pages still gate emails.\n\n### Error Model\n`{ \"statusCode\": 400, \"statusMessage\": \"...\", \"message\": \"...\", \"data\": { \"error\": { \"code\": \"...\", \"message\": \"...\", \"details\": { ... } } } }`\n\nThe outer envelope (`statusCode`, `statusMessage`, `message`) is set by the Nitro server framework.\nThe domain error object lives under `data.error` with a machine-readable `code`, a human-readable\n`message`, and optional `details`.\n\n### Validation Rules\n- invalid numeric ranges (`*_min > *_max`) -> `400 INVALID_RANGE`\n- invalid booleans (`primary_only`, `has_email`, `has_website`, `status_active`) -> `400 INVALID_BOOLEAN`\n- invalid cursor UUID -> `400 INVALID_CURSOR`\n- invalid KRS format -> `400 INVALID_KRS`\n- invalid NIP format -> `400 INVALID_NIP`\n- too-short keyword token ( `400 INVALID_KEYWORDS`\n- mutually exclusive parameters supplied together (e.g. `cursor` and `offset`) -> `400 CONFLICTING_PARAMETERS`\n\n### Quota Accounting\nEach key is tied to your account plan and has a monthly `api_requests` limit that resets\nwith the UTC calendar month (see `GET /usage` for `monthUtc` / `resetsAtUtc`). Limits by\nplan: Free 100, Pro 5 000, Scale 100 000, Enterprise – custom.\n\n- quota is consumed by authenticated `/api/v1` requests, except `GET /usage`\n- requests that fail before authentication succeeds (`401`) do not consume quota\n- requests rejected because quota is already exhausted (`429`) do not consume additional quota\n- other authenticated responses, including `200`, `400`, and `404`, consume quota\n\n### Bulk pulls\nUse `GET /companies/export` (or `GET /companies` with `limit` up to **500**) plus cursor\npagination (`cursor` = last `entity_id`) to enrich large lists. Each page consumes **one**\n`api_requests` unit — not the portal/MCP `export_companies` meter. For a full profile,\ncall `GET /companies/krs/{krs}` once per company.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/commonjs/index.d.ts",
+        "default": "./dist/commonjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "tshy": {
+    "exports": {
+      ".": "./src/index.ts",
+      "./package.json": "./package.json"
+    },
+    "dialects": [
+      "esm",
+      "commonjs"
+    ],
+    "project": "./tsconfig.tshy.json",
+    "selfLink": false
+  },
+  "main": "./dist/commonjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/commonjs/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "tsconfig.json",
+    "tsconfig.tshy.json",
+    "README.md",
+    "api-reference.md",
+    "sdk-map.md",
+    "map"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.3"
+  },
+  "scripts": {
+    "prepare": "tshy",
+    "build": "tshy",
+    "smoke": "node -e \"require('compabase')\" && node --input-type=module -e \"import('compabase')\"",
+    "typecheck": "tsc --noEmit",
+    "typecheck:dom": "tsc --noEmit -p tsconfig.dom.json",
+    "lint": "oxlint --type-aware --max-warnings=0 src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "oxfmt": "^0.61.0",
+    "oxlint": "^1.76.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "tshy": "^4.1.3",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  }
+}
