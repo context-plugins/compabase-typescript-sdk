@@ -44,7 +44,7 @@ Typical payload:
 
 ```ts
 try {
-  const response = await client.companies.getCeidgNipByNip({ nip: "7712488697" });
+  const response = await client.companies.getCeidgNipByNip({ nip: "7712488697", locale: Locale.En });
   // TODO: Handle 'response' of type Record<string, unknown>
 } catch (err) {
   // TODO: Handle 'err' of type Companies.GetCeidgNipByNipError, discriminated with 'err.payload.kind'
@@ -60,7 +60,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.companies.getCeidgNipByNip({ nip: "7712488697" }).asApiResult();
+const result = await client.companies
+  .getCeidgNipByNip({ nip: "7712488697", locale: Locale.En })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type Record<string, unknown>
@@ -80,7 +82,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>nip</code> | <code>string</code> | NIP normalized to exactly 10 digits. |
-| <code>locale?</code> | <code>[LocaleGetCeidgNipByNip](src/models/locale-get-ceidg-nip-by-nip.ts)</code> | Language for PKD labels and `companySummary` (one locale key in the response). |
+| <code>locale?</code> | <code>[Locale](src/models/locale.ts)</code> | Language for PKD labels and `companySummary` (one locale key in the response).<br>**Default**: "en" |
 
 </dd>
 </dl>
@@ -111,7 +113,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompanies(request?: Companies.GetCompaniesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesResponse, Companies.GetCompaniesError&gt;</code></summary>
+<summary><code>getCompanies(request?: Companies.GetCompaniesRequest, options?: RequestOptions): ApiPromise&lt;CompanyListResponse, Companies.GetCompaniesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -173,8 +175,9 @@ try {
     registrationDateMin: "2026-10-07",
     registrationDateMax: "2026-10-07",
     legalForm: "spółka akcyjna",
+    sort: Sort.RegistrationDate,
   });
-  // TODO: Handle 'response' of type CompaniesResponse
+  // TODO: Handle 'response' of type CompanyListResponse
 } catch (err) {
   // TODO: Handle 'err' of type Companies.GetCompaniesError, discriminated with 'err.payload.kind'
 }
@@ -200,11 +203,12 @@ const result = await client.companies
     registrationDateMin: "2026-10-07",
     registrationDateMax: "2026-10-07",
     legalForm: "spółka akcyjna",
+    sort: Sort.RegistrationDate,
   })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesResponse
+  // TODO: Use 'result.value' of type CompanyListResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -227,7 +231,7 @@ if (result.ok) {
 | <code>cursor?</code> | <code>string</code> | Optional **cursor** for pagination: `entity_id` of the last row from the previous page.<br>Cursor paging is ordered by `entity_id` ascending. Use it for deep paging/export-style traversal. Do not combine with `offset`; if both are sent, request fails with `400 CONFLICTING_PARAMETERS`.<br>When present, the server may return `pagination.total: -1` and include `pagination.cursor` for the next page. |
 | <code>pkd?</code> | <code>string</code> | PKD code (Polish business activity classification). **Case-insensitive**; trimmed and uppercased server-side.<br>By default only the **primary** PKD (`primary_only=true`) is matched; set `primary_only=false` to match any code in `all_pkd_codes`. |
 | <code>primaryOnly?</code> | <code>boolean</code> | Boolean filter syntax is accepted (`true`/`false`).<br>Semantics: `true` (default) means `pkd` matches `primary_pkd` only. `false` means `pkd` can match any entry in `all_pkd_codes`.<br>**Default**: true |
-| <code>currency?</code> | <code>[CurrencyVariantThixfy](src/models/currency-variant-thixfy.ts)</code> | Display/filter currency context for financial threshold filters.<br>Allowed values: `PLN`, `USD`, `EUR` (case-insensitive). Default is `PLN`.<br>For `revenue_min` / `revenue_max`, the API applies thresholds against: - `revenue_total` when `currency=PLN` - `revenue_total_usd` when `currency=USD` - `revenue_total_eur` when `currency=EUR` |
+| <code>currency?</code> | <code>[Currency](src/models/currency.ts)</code> | Display/filter currency context for financial threshold filters.<br>Allowed values: `PLN`, `USD`, `EUR` (case-insensitive). Default is `PLN`.<br>For `revenue_min` / `revenue_max`, the API applies thresholds against: - `revenue_total` when `currency=PLN` - `revenue_total_usd` when `currency=USD` - `revenue_total_eur` when `currency=EUR`<br>**Default**: "PLN" |
 | <code>voivodeship?</code> | <code>string</code> | Voivodeship / region filter. Compared to `company_search.region` **case-insensitively** (lowercased on the server).<br>Use the same spelling as stored in data (e.g. Polish voivodeship names such as `mazowieckie`, `śląskie`). Common values include: `dolnośląskie`, `małopolskie`, `mazowieckie`, `pomorskie`, `śląskie`, `wielkopolskie`. |
 | <code>postalCode?</code> | <code>string</code> | Exact postal code match (trimmed). Format depends on source data (e.g. `00-001`). |
 | <code>city?</code> | <code>string</code> | City substring filter (case-insensitive **ILIKE** `%city%`). |
@@ -263,8 +267,8 @@ if (result.ok) {
 | <code>legalForm?</code> | <code>string</code> | Legal form substring filter (case-insensitive **ILIKE** `%legal_form%`).<br>Common values/phrases: `spółka z ograniczoną odpowiedzialnością`, `spółka akcyjna`, `prosta spółka akcyjna`, `spółka komandytowa`, `jednoosobowa działalność gospodarcza`. |
 | <code>hasEmail?</code> | <code>boolean</code> | Boolean filter syntax is accepted (`true`/`false`).<br>Semantics: `true` applies positive filter (only companies with email). `false` is syntactically valid and treated as no filter. |
 | <code>hasWebsite?</code> | <code>boolean</code> | Boolean filter syntax is accepted (`true`/`false`).<br>Semantics: `true` applies positive filter (only companies with website). `false` is syntactically valid and treated as no filter. |
-| <code>sort?</code> | <code>[SortGetCompanies](src/models/sort-get-companies.ts)</code> | Sort the result set by one column (default: completeness / revenue ranking). Rows without a value in that column are excluded while sorting. Text columns (`name`, `nip`, `regon`, `city`, `region`, `postal_code`) sort alphabetically; `registration_date` with `dir=desc` lists the newest registrations first (future-dated register errors are skipped); `revenue_growth` with `dir=desc` lists the fastest-growing companies (y/y revenue growth in %, latest vs previous financial year from KRS statements; combine with `revenue_min` to skip small companies). Not applied to free-text (`q`) or `keywords` searches, which keep relevance order. |
-| <code>dir?</code> | <code>[DirGetCompanies](src/models/dir-get-companies.ts)</code> | Sort direction for `sort` (`asc` or `desc`, default `desc`). |
+| <code>sort?</code> | <code>[Sort](src/models/sort.ts)</code> | Sort the result set by one column (default: completeness / revenue ranking). Rows without a value in that column are excluded while sorting. Text columns (`name`, `nip`, `regon`, `city`, `region`, `postal_code`) sort alphabetically; `registration_date` with `dir=desc` lists the newest registrations first (future-dated register errors are skipped); `revenue_growth` with `dir=desc` lists the fastest-growing companies (y/y revenue growth in %, latest vs previous financial year from KRS statements; combine with `revenue_min` to skip small companies). Not applied to free-text (`q`) or `keywords` searches, which keep relevance order. |
+| <code>dir?</code> | <code>[Dir](src/models/dir.ts)</code> | Sort direction for `sort` (`asc` or `desc`, default `desc`).<br>**Default**: "desc" |
 
 </dd>
 </dl>
@@ -276,12 +280,12 @@ if (result.ok) {
 
 **Direct**: `await client.companies.getCompanies(request)`
 
-- **OnSuccess**: <code>[CompaniesResponse](src/models/companies-response.ts)</code>
+- **OnSuccess**: <code>[CompanyListResponse](src/models/company-list-response.ts)</code>
 - **OnError**: throws <code>[Companies.GetCompaniesError](src/resources/companies.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.companies.getCompanies(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesResponse, Companies.GetCompaniesError&gt;</code>, with `result.value` of type <code>[CompaniesResponse](src/models/companies-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompanyListResponse, Companies.GetCompaniesError&gt;</code>, with `result.value` of type <code>[CompanyListResponse](src/models/company-list-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -382,7 +386,7 @@ if (result.ok) {
 | <code>keywords?</code> | <code>string</code> | Keyword filter with **OR** semantics. Pass a comma-separated list, or repeat the parameter.<br>Each keyword must be at least **2** characters after trimming. Empty tokens are ignored. Duplicate tokens may appear and are not guaranteed to be deduplicated server-side. Mixing repeated params and CSV is supported (e.g. `keywords=a,b&keywords=c`). |
 | <code>pkd?</code> | <code>string</code> | PKD code (Polish business activity classification). **Case-insensitive**; trimmed and uppercased server-side.<br>By default only the **primary** PKD (`primary_only=true`) is matched; set `primary_only=false` to match any code in `all_pkd_codes`. |
 | <code>primaryOnly?</code> | <code>boolean</code> | Boolean filter syntax is accepted (`true`/`false`).<br>Semantics: `true` (default) means `pkd` matches `primary_pkd` only. `false` means `pkd` can match any entry in `all_pkd_codes`.<br>**Default**: true |
-| <code>currency?</code> | <code>[CurrencyVariantThixfy](src/models/currency-variant-thixfy.ts)</code> | Display/filter currency context for financial threshold filters.<br>Allowed values: `PLN`, `USD`, `EUR` (case-insensitive). Default is `PLN`.<br>For `revenue_min` / `revenue_max`, the API applies thresholds against: - `revenue_total` when `currency=PLN` - `revenue_total_usd` when `currency=USD` - `revenue_total_eur` when `currency=EUR` |
+| <code>currency?</code> | <code>[Currency](src/models/currency.ts)</code> | Display/filter currency context for financial threshold filters.<br>Allowed values: `PLN`, `USD`, `EUR` (case-insensitive). Default is `PLN`.<br>For `revenue_min` / `revenue_max`, the API applies thresholds against: - `revenue_total` when `currency=PLN` - `revenue_total_usd` when `currency=USD` - `revenue_total_eur` when `currency=EUR`<br>**Default**: "PLN" |
 | <code>voivodeship?</code> | <code>string</code> | Voivodeship / region filter. Compared to `company_search.region` **case-insensitively** (lowercased on the server).<br>Use the same spelling as stored in data (e.g. Polish voivodeship names such as `mazowieckie`, `śląskie`). Common values include: `dolnośląskie`, `małopolskie`, `mazowieckie`, `pomorskie`, `śląskie`, `wielkopolskie`. |
 | <code>postalCode?</code> | <code>string</code> | Exact postal code match (trimmed). Format depends on source data (e.g. `00-001`). |
 | <code>city?</code> | <code>string</code> | City substring filter (case-insensitive **ILIKE** `%city%`). |
@@ -448,7 +452,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesExport(request?: Companies.GetCompaniesExportRequest, options?: RequestOptions): ApiPromise&lt;CompaniesExportResponse, Companies.GetCompaniesExportError&gt;</code></summary>
+<summary><code>getCompaniesExport(request?: Companies.GetCompaniesExportRequest, options?: RequestOptions): ApiPromise&lt;CompanyListResponse, Companies.GetCompaniesExportError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -478,7 +482,7 @@ try {
     keywords: "logistics,energy",
     pkd: "62.01",
   });
-  // TODO: Handle 'response' of type CompaniesExportResponse
+  // TODO: Handle 'response' of type CompanyListResponse
 } catch (err) {
   // TODO: Handle 'err' of type Companies.GetCompaniesExportError, discriminated with 'err.payload.kind'
 }
@@ -498,7 +502,7 @@ const result = await client.companies
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesExportResponse
+  // TODO: Use 'result.value' of type CompanyListResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -537,12 +541,12 @@ if (result.ok) {
 
 **Direct**: `await client.companies.getCompaniesExport(request)`
 
-- **OnSuccess**: <code>[CompaniesExportResponse](src/models/companies-export-response.ts)</code>
+- **OnSuccess**: <code>[CompanyListResponse](src/models/company-list-response.ts)</code>
 - **OnError**: throws <code>[Companies.GetCompaniesExportError](src/resources/companies.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.companies.getCompaniesExport(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesExportResponse, Companies.GetCompaniesExportError&gt;</code>, with `result.value` of type <code>[CompaniesExportResponse](src/models/companies-export-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompanyListResponse, Companies.GetCompaniesExportError&gt;</code>, with `result.value` of type <code>[CompanyListResponse](src/models/company-list-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -572,14 +576,13 @@ Digits only; leading zeros are optional (normalized to 10 digits server-side).
 Integrations that only have a KRS number can call this directly.
 One request typically covers enrichment for a company. The payload includes:
 - `company` (identifiers, address, PKD, logo, capital),
-- `companyNiche` (detailed industry in words, an AI classification of what the company actually does, in the `lang` language: pl, en or de) and `companyNaics` (its 6-digit NAICS code),
 - `details.contacts` (email, phone, website, deliverability flags; email/phone revealed for API keys),
 - `details.vat` (VAT whitelist status + bank accounts when known),
 - `details.filings` / attributes / operational status,
 - `roles` and `ownership`,
 - `financials.byYear` (metrics + `esf_statement_lines` when present; XML files are on the documents endpoint),
 - `krz` (restructuring/insolvency proceedings summary),
-- `sanctions` (sanctions and PEP screening of the company and its people; `{ "entries": [] }` when screened with no matches; dedicated read is `/companies/krs/{krs}/sanctions`),
+- `sanctions` (MSWiA sanctions listing with measures and grounds; omitted when the company is not listed; dedicated read is `/companies/krs/{krs}/sanctions`),
 - `sudop` (public aid / de minimis when checked),
 - `bzp` (public procurement summary when present),
 - `ure` (URE energy concessions when checked),
@@ -636,7 +639,6 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. After normalization, KRS must contain exactly 10 digits; otherwise request fails with `400 INVALID_KRS`. |
-| <code>lang?</code> | <code>[LangGetCompaniesKrsByKrs](src/models/lang-get-companies-krs-by-krs.ts)</code> | Language of `company_summary`, `companyNiche` and of translated labels (default pl for `company_summary`, en for `companyNiche` and labels). When the description is missing in that language, `company_summary` falls back to en, pl, de. |
 
 </dd>
 </dl>
@@ -1141,11 +1143,6 @@ grouped by statement year. Values include PLN/USD/EUR columns from
 `entity_financial_metrics` and structured `esf_statement_lines` when extracted.
 XML files are on the documents endpoint.
 
-Every row has `insights` — the financial signals shown on the Compabase profile for that
-year and scope (standalone or consolidated) — and `metric_summaries` — the sentences next to
-each statement line on the profile (`revenue_total`, `ebitda`, `equity`, `cash_and_equivalents`, …:
-value, y/y change and structure). Plain text in `lang`, amounts in `currency`; empty when none.
-
 </dd>
 </dl>
 
@@ -1194,8 +1191,6 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. After normalization, KRS must contain exactly 10 digits; otherwise request fails with `400 INVALID_KRS`. |
-| <code>lang?</code> | <code>[LangGetCompaniesKrsByKrsFinancialStatements](src/models/lang-get-companies-krs-by-krs-financial-statements.ts)</code> | Language of `insights` and `metric_summaries`. |
-| <code>currency?</code> | <code>[CurrencyGetCompaniesKrsByKrsFinancialStatements](src/models/currency-get-companies-krs-by-krs-financial-statements.ts)</code> | Currency of amounts inside `insights` and `metric_summaries` (statement figures keep their PLN/USD/EUR columns). |
 
 </dd>
 </dl>
@@ -1555,7 +1550,7 @@ if (result.ok) {
 | <code>since?</code> | <code>string</code> | Only news published on or after this date (YYYY-MM-DD). |
 | <code>pkd?</code> | <code>string</code> | 2–5 digit prefix of the company main PKD code (e.g. `62` for IT). |
 | <code>city?</code> | <code>string</code> | Company seat city. |
-| <code>locale?</code> | <code>[LangGetNews](src/models/lang-get-news.ts)</code> | Language of the returned titles. |
+| <code>locale?</code> | <code>[Locale](src/models/locale.ts)</code> | Language of the returned titles. |
 | <code>limit?</code> | <code>number</code> | Page size, 1–100 (default 50). |
 | <code>offset?</code> | <code>number</code> | Zero-based offset (max 5000). |
 
@@ -1794,188 +1789,6 @@ if (result.ok) {
 > Source: [Registers](src/resources/registers.ts)
 
 <details>
-<summary><code>getCeidgNipByNipFacilities(request: Registers.GetCeidgNipByNipFacilitiesRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipFacilitiesError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Pharmacies and pharmacy points from the Pharmacy Register (Centrum e-Zdrowia) and schools, kindergartens and other educational institutions
-from RSPO run by the company: counts, number of students, number of towns and the list of facilities with address and status.
-Same data as MCP `get_company_facilities`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCeidgNipByNipFacilities({ nip: "6782977320" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type Registers.GetCeidgNipByNipFacilitiesError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers.getCeidgNipByNipFacilities({ nip: "6782977320" }).asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>nip</code> | <code>string</code> | 10-digit NIP of a sole proprietorship (CEIDG). |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCeidgNipByNipFacilities(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[Registers.GetCeidgNipByNipFacilitiesError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.registers.getCeidgNipByNipFacilities(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipFacilitiesError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCeidgNipByNipMarketEnvironment(request: Registers.GetCeidgNipByNipMarketEnvironmentRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipMarketEnvironmentError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Same as `/companies/krs/{krs}/market-environment` for sole proprietors (CEIDG) with a public profile, matched by
-the main PKD class (PKD 2007 or PKD 2025). Indicators include the latest-month GUS retail price of what the industry
-sells (e.g. a men's haircut for hairdressers, a 5 km taxi ride for taxi drivers, bread for bakeries).
-Same data as MCP `get_company_market_environment` called with `nip`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCeidgNipByNipMarketEnvironment({ nip: "8982272855" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type Registers.GetCeidgNipByNipMarketEnvironmentError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers.getCeidgNipByNipMarketEnvironment({ nip: "8982272855" }).asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>nip</code> | <code>string</code> | 10-digit NIP (non-digits are stripped). |
-| <code>lang?</code> | <code>[LangVariantImzano](src/models/lang-variant-imzano.ts)</code> | Language of summary, headlines and observations. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCeidgNipByNipMarketEnvironment(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[Registers.GetCeidgNipByNipMarketEnvironmentError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.registers.getCeidgNipByNipMarketEnvironment(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipMarketEnvironmentError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
 <summary><code>getCeidgNipByNipNfzQueues(request: Registers.GetCeidgNipByNipNfzQueuesRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipNfzQueuesError&gt;</code></summary>
 
 <dl>
@@ -2161,95 +1974,6 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCeidgNipByNipTransportLicenses(request: Registers.GetCeidgNipByNipTransportLicensesRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipTransportLicensesError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Same as `/companies/krs/{krs}/transport-licenses` for sole proprietors with a public profile (and any company) by NIP.
-Same data as MCP `get_company_transport_licenses`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCeidgNipByNipTransportLicenses({ nip: "7810020506" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type Registers.GetCeidgNipByNipTransportLicensesError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers.getCeidgNipByNipTransportLicenses({ nip: "7810020506" }).asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>nip</code> | <code>string</code> | 10-digit NIP (non-digits are stripped). |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCeidgNipByNipTransportLicenses(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[Registers.GetCeidgNipByNipTransportLicensesError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.registers.getCeidgNipByNipTransportLicenses(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipTransportLicensesError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
 <summary><code>getCeidgNipByNipWebsiteFacts(request: Registers.GetCeidgNipByNipWebsiteFactsRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipWebsiteFactsError&gt;</code></summary>
 
 <dl>
@@ -2329,97 +2053,6 @@ if (result.ok) {
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCeidgNipByNipWebsiteFactsError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsArticles(request: Registers.GetCompaniesKrsByKrsArticlesRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Full text of the company's latest articles of association or statute (umowa spółki / statut) from the KRS register
-files (RAR, Repozytorium Akt Rejestrowych), with document metadata. `doc` and `text` are null when the document
-is not available.
-Same data as MCP `get_company_articles`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsArticles({ krs: "0001052309" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers.getCompaniesKrsByKrsArticles({ krs: "0001052309" }).asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsArticles(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsArticles(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
@@ -2522,98 +2155,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsCorporateTax(request: Registers.GetCompaniesKrsByKrsCorporateTaxRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsCorporateTaxError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Individual CIT data published by the Ministry of Finance for the largest taxpayers (revenue above EUR 50 million) and tax capital groups:
-revenue, costs, income, loss, tax base and tax due per year (PLN with EUR/USD), effective rate and national rank by tax due.
-Revenue, costs and income are tax-return categories, not accounting figures, so they differ from the financial statement.
-Same data as MCP `get_company_corporate_tax`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsCorporateTax({ krs: "0000028860" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsCorporateTaxError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers.getCompaniesKrsByKrsCorporateTax({ krs: "0000028860" }).asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsCorporateTax(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsCorporateTaxError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsCorporateTax(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsCorporateTaxError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsCourtGazette(request: Registers.GetCompaniesKrsByKrsCourtGazetteRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsCourtGazetteError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsCourtGazette(request: Registers.GetCompaniesKrsByKrsCourtGazetteRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsCourtGazetteResponse, Registers.GetCompaniesKrsByKrsCourtGazetteError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -2638,7 +2180,7 @@ Same data as MCP `get_company_court_gazette`. One request = one API call from th
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsCourtGazette({ krs: "0000269394" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsCourtGazetteResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsCourtGazetteError, discriminated with 'err.payload.kind'
 }
@@ -2656,7 +2198,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsCourtGazette({ krs: "0000269394" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsCourtGazetteResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -2684,12 +2226,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsCourtGazette(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsCourtGazetteResponse](src/models/companies-krs-court-gazette-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsCourtGazetteError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsCourtGazette(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsCourtGazetteError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsCourtGazetteResponse, Registers.GetCompaniesKrsByKrsCourtGazetteError&gt;</code>, with `result.value` of type <code>[CompaniesKrsCourtGazetteResponse](src/models/companies-krs-court-gazette-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -2703,7 +2245,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsEnergyLicenses(request: Registers.GetCompaniesKrsByKrsEnergyLicensesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEnergyLicensesError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsEnergyLicenses(request: Registers.GetCompaniesKrsByKrsEnergyLicensesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsEnergyLicensesResponse, Registers.GetCompaniesKrsByKrsEnergyLicensesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -2728,7 +2270,7 @@ Same data as MCP `get_company_energy_licenses`. One request = one API call from 
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsEnergyLicenses({ krs: "0000028860" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsEnergyLicensesResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsEnergyLicensesError, discriminated with 'err.payload.kind'
 }
@@ -2746,7 +2288,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsEnergyLicenses({ krs: "0000028860" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsEnergyLicensesResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -2774,12 +2316,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsEnergyLicenses(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsEnergyLicensesResponse](src/models/companies-krs-energy-licenses-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsEnergyLicensesError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsEnergyLicenses(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEnergyLicensesError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsEnergyLicensesResponse, Registers.GetCompaniesKrsByKrsEnergyLicensesError&gt;</code>, with `result.value` of type <code>[CompaniesKrsEnergyLicensesResponse](src/models/companies-krs-energy-licenses-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -2793,7 +2335,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsEuFunds(request: Registers.GetCompaniesKrsByKrsEuFundsRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEuFundsError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsEuFunds(request: Registers.GetCompaniesKrsByKrsEuFundsRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsEuFundsResponse, Registers.GetCompaniesKrsByKrsEuFundsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -2818,7 +2360,7 @@ Same data as MCP `get_company_eu_funds`. One request = one API call from the mon
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsEuFunds({ krs: "0000028860" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsEuFundsResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsEuFundsError, discriminated with 'err.payload.kind'
 }
@@ -2836,7 +2378,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsEuFunds({ krs: "0000028860" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsEuFundsResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -2864,12 +2406,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsEuFunds(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsEuFundsResponse](src/models/companies-krs-eu-funds-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsEuFundsError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsEuFunds(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEuFundsError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsEuFundsResponse, Registers.GetCompaniesKrsByKrsEuFundsError&gt;</code>, with `result.value` of type <code>[CompaniesKrsEuFundsResponse](src/models/companies-krs-eu-funds-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -2883,7 +2425,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsEuGrants(request: Registers.GetCompaniesKrsByKrsEuGrantsRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEuGrantsError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsEuGrants(request: Registers.GetCompaniesKrsByKrsEuGrantsRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsEuGrantsResponse, Registers.GetCompaniesKrsByKrsEuGrantsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -2908,7 +2450,7 @@ Same data as MCP `get_company_procurement`. One request = one API call from the 
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsEuGrants({ krs: "0000008820" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsEuGrantsResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsEuGrantsError, discriminated with 'err.payload.kind'
 }
@@ -2926,7 +2468,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsEuGrants({ krs: "0000008820" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsEuGrantsResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -2954,12 +2496,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsEuGrants(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsEuGrantsResponse](src/models/companies-krs-eu-grants-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsEuGrantsError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsEuGrants(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEuGrantsError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsEuGrantsResponse, Registers.GetCompaniesKrsByKrsEuGrantsError&gt;</code>, with `result.value` of type <code>[CompaniesKrsEuGrantsResponse](src/models/companies-krs-eu-grants-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -2973,97 +2515,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsFacilities(request: Registers.GetCompaniesKrsByKrsFacilitiesRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsFacilitiesError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Pharmacies and pharmacy points from the Pharmacy Register (Centrum e-Zdrowia) and schools, kindergartens and other educational institutions
-from RSPO run by the company: counts, number of students, number of towns and the list of facilities with address and status.
-Same data as MCP `get_company_facilities`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsFacilities({ krs: "0000256037" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsFacilitiesError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers.getCompaniesKrsByKrsFacilities({ krs: "0000256037" }).asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsFacilities(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsFacilitiesError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsFacilities(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsFacilitiesError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsFilingTimeliness(request: Registers.GetCompaniesKrsByKrsFilingTimelinessRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsFilingTimelinessError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsFilingTimeliness(request: Registers.GetCompaniesKrsByKrsFilingTimelinessRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsFilingTimelinessResponse, Registers.GetCompaniesKrsByKrsFilingTimelinessError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -3090,7 +2542,7 @@ Same data as MCP `get_company_filing_timeliness`. One request = one API call fro
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsFilingTimeliness({ krs: "0000057567" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsFilingTimelinessResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsFilingTimelinessError, discriminated with 'err.payload.kind'
 }
@@ -3110,7 +2562,7 @@ const result = await client.registers
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsFilingTimelinessResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -3138,12 +2590,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsFilingTimeliness(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsFilingTimelinessResponse](src/models/companies-krs-filing-timeliness-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsFilingTimelinessError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsFilingTimeliness(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsFilingTimelinessError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsFilingTimelinessResponse, Registers.GetCompaniesKrsByKrsFilingTimelinessError&gt;</code>, with `result.value` of type <code>[CompaniesKrsFilingTimelinessResponse](src/models/companies-krs-filing-timeliness-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -3157,7 +2609,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsFinancialLicenses(request: Registers.GetCompaniesKrsByKrsFinancialLicensesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsFinancialLicensesError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsFinancialLicenses(request: Registers.GetCompaniesKrsByKrsFinancialLicensesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsFinancialLicensesResponse, Registers.GetCompaniesKrsByKrsFinancialLicensesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -3183,7 +2635,7 @@ Same data as MCP `get_company_financial_supervision`. One request = one API call
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsFinancialLicenses({ krs: "0000028860" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsFinancialLicensesResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsFinancialLicensesError, discriminated with 'err.payload.kind'
 }
@@ -3203,7 +2655,7 @@ const result = await client.registers
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsFinancialLicensesResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -3231,12 +2683,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsFinancialLicenses(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsFinancialLicensesResponse](src/models/companies-krs-financial-licenses-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsFinancialLicensesError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsFinancialLicenses(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsFinancialLicensesError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsFinancialLicensesResponse, Registers.GetCompaniesKrsByKrsFinancialLicensesError&gt;</code>, with `result.value` of type <code>[CompaniesKrsFinancialLicensesResponse](src/models/companies-krs-financial-licenses-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -3351,7 +2803,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsInsolvency(request: Registers.GetCompaniesKrsByKrsInsolvencyRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsInsolvencyError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsInsolvency(request: Registers.GetCompaniesKrsByKrsInsolvencyRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsInsolvencyResponse, Registers.GetCompaniesKrsByKrsInsolvencyError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -3376,7 +2828,7 @@ Same data as MCP `get_company_debt_registry`. One request = one API call from th
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsInsolvency({ krs: "0000026438" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsInsolvencyResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsInsolvencyError, discriminated with 'err.payload.kind'
 }
@@ -3394,7 +2846,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsInsolvency({ krs: "0000026438" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsInsolvencyResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -3422,110 +2874,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsInsolvency(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsInsolvencyResponse](src/models/companies-krs-insolvency-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsInsolvencyError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsInsolvency(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsInsolvencyError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsMarketEnvironment(request: Registers.GetCompaniesKrsByKrsMarketEnvironmentRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsMarketEnvironmentError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Market environment of the company's industry, matched by its NAICS classification (else PKD 2007 class) and offer (CPV):
-a one-sentence `summary` with `tone` (favourable, unfavourable, mixed, stable) and up to 4 strongest, non-overlapping
-`indicators`. Each indicator has a `headline`, a concrete `observation` with figures, `impact` on the company
-(positive, negative, neutral), `source`, `unit` and the time `series`. Indicators: revenue growth and median net margin
-of comparable companies computed from KRS financial statements (yearly), demand (sales or services volume, output),
-prices and bankruptcies from Monitly (Eurostat, GUS; monthly or quarterly), retail prices of what the company offers.
-Texts in `lang` (pl, en, de; default pl). `market_environment` is null when no statistics match the company's industry.
-Same data as MCP `get_company_market_environment`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsMarketEnvironment({ krs: "0000564138" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsMarketEnvironmentError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers
-  .getCompaniesKrsByKrsMarketEnvironment({ krs: "0000564138" })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-| <code>lang?</code> | <code>[LangVariantImzano](src/models/lang-variant-imzano.ts)</code> | Language of summary, headlines and observations. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsMarketEnvironment(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsMarketEnvironmentError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsMarketEnvironment(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsMarketEnvironmentError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsInsolvencyResponse, Registers.GetCompaniesKrsByKrsInsolvencyError&gt;</code>, with `result.value` of type <code>[CompaniesKrsInsolvencyResponse](src/models/companies-krs-insolvency-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -3722,7 +3076,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsProcurementCounterparties(request: Registers.GetCompaniesKrsByKrsProcurementCounterpartiesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsProcurementCounterparties(request: Registers.GetCompaniesKrsByKrsProcurementCounterpartiesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsProcurementCounterpartiesResponse, Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -3750,7 +3104,7 @@ try {
   const response = await client.registers.getCompaniesKrsByKrsProcurementCounterparties({
     krs: "0000001764",
   });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsProcurementCounterpartiesResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError, discriminated with 'err.payload.kind'
 }
@@ -3770,7 +3124,7 @@ const result = await client.registers
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsProcurementCounterpartiesResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -3798,12 +3152,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsProcurementCounterparties(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsProcurementCounterpartiesResponse](src/models/companies-krs-procurement-counterparties-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsProcurementCounterparties(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsProcurementCounterpartiesResponse, Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError&gt;</code>, with `result.value` of type <code>[CompaniesKrsProcurementCounterpartiesResponse](src/models/companies-krs-procurement-counterparties-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -3817,100 +3171,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsProcurementDisputes(request: Registers.GetCompaniesKrsByKrsProcurementDisputesRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-National Appeal Chamber (Krajowa Izba Odwoławcza, KIO) rulings in public procurement disputes involving the company:
-appeal counts by outcome (upheld, dismissed, discontinued, rejected), cases as participant or contracting authority,
-and the list of rulings with case number, date, role, outcome, counterparty, topic and link.
-Same data as MCP `get_company_procurement_disputes`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsProcurementDisputes({ krs: "0001052450" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers
-  .getCompaniesKrsByKrsProcurementDisputes({ krs: "0001052450" })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsProcurementDisputes(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsProcurementDisputes(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsPublicAid(request: Registers.GetCompaniesKrsByKrsPublicAidRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsPublicAidError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsPublicAid(request: Registers.GetCompaniesKrsByKrsPublicAidRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsPublicAidResponse, Registers.GetCompaniesKrsByKrsPublicAidError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -3935,7 +3196,7 @@ Same data as MCP `get_company_public_aid`. One request = one API call from the m
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsPublicAid({ krs: "0000028860" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsPublicAidResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsPublicAidError, discriminated with 'err.payload.kind'
 }
@@ -3953,7 +3214,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsPublicAid({ krs: "0000028860" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsPublicAidResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -3981,12 +3242,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsPublicAid(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsPublicAidResponse](src/models/companies-krs-public-aid-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsPublicAidError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsPublicAid(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsPublicAidError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsPublicAidResponse, Registers.GetCompaniesKrsByKrsPublicAidError&gt;</code>, with `result.value` of type <code>[CompaniesKrsPublicAidResponse](src/models/companies-krs-public-aid-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -4000,284 +3261,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsPublicBenefit(request: Registers.GetCompaniesKrsByKrsPublicBenefitRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsPublicBenefitError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Whether the organisation is on the NIW-CRSO list of public benefit organisations eligible for 1.5% of personal income tax, and the amounts
-transferred by tax offices per year with approximate number of donors, national and regional rank and year-on-year change.
-Same data as MCP `get_company_public_benefit`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsPublicBenefit({ krs: "0000037904" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsPublicBenefitError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers.getCompaniesKrsByKrsPublicBenefit({ krs: "0000037904" }).asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsPublicBenefit(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsPublicBenefitError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsPublicBenefit(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsPublicBenefitError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsPublicContracts(request: Registers.GetCompaniesKrsByKrsPublicContractsRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Contracts the company signed with public-sector bodies as contractor, from the Central Register of Contracts
-(CRU, Ministry of Finance): counts, total value in PLN/USD/EUR, number of buyers, top buyers and the list of contracts
-with date, subject (with EN/DE translation), value, buyer, status and link.
-Same data as MCP `get_company_public_contracts`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsPublicContracts({ krs: "0001052309" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers
-  .getCompaniesKrsByKrsPublicContracts({ krs: "0001052309" })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsPublicContracts(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsPublicContracts(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsRailPunctuality(request: Registers.GetCompaniesKrsByKrsRailPunctualityRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Train punctuality of a passenger rail carrier from PKP PLK open rail data (last 30 days): runs, share on time
-(arrival at the final station under 6 minutes late, as in UTK statistics), average delay, cancellations,
-comparison with all carriers in Poland and rank, day-by-day series, punctuality by category/line, worst trains
-and runs, other carriers. `rail_punctuality` is null for companies that are not rail carriers.
-Same data as MCP `get_company_rail_punctuality`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsRailPunctuality({ krs: "0000929422" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers
-  .getCompaniesKrsByKrsRailPunctuality({ krs: "0000929422" })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsRailPunctuality(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsRailPunctuality(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsRealEstate(request: Registers.GetCompaniesKrsByKrsRealEstateRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsRealEstateError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsRealEstate(request: Registers.GetCompaniesKrsByKrsRealEstateRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsRealEstateResponse, Registers.GetCompaniesKrsByKrsRealEstateError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -4303,7 +3287,7 @@ Same data as MCP `get_company_real_estate`. One request = one API call from the 
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsRealEstate({ krs: "0000057567" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsRealEstateResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsRealEstateError, discriminated with 'err.payload.kind'
 }
@@ -4321,7 +3305,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsRealEstate({ krs: "0000057567" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsRealEstateResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -4349,12 +3333,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsRealEstate(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsRealEstateResponse](src/models/companies-krs-real-estate-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsRealEstateError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsRealEstate(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsRealEstateError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsRealEstateResponse, Registers.GetCompaniesKrsByKrsRealEstateError&gt;</code>, with `result.value` of type <code>[CompaniesKrsRealEstateResponse](src/models/companies-krs-real-estate-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -4378,20 +3362,13 @@ if (result.ok) {
 <dl>
 <dd>
 
-Sanctions and PEP screening for a KRS company.
+Official Polish Ministry of the Interior and Administration (MSWiA) sanctions listing
+for a KRS company matched by KRS, NIP, or REGON.
 
-Entries with `kind: entity` (or no `kind`) are the company itself on a sanctions list
-(MSWiA, EU, US, UK, World Bank), matched by KRS, NIP or REGON: the name on the list,
-listed and removed dates, restrictive measures and the legal grounds. Polish text stays
-in `measures` / `justification`; English and German are in `measures_i18n` /
-`justification_i18n`.
-
-Entries with `kind: person` are board members, proxies, owners and beneficial owners
-matched to sanctions lists (EU, UN, US, UK, MSWiA) or to PEP sources (Sejm, Wikidata,
-boards of companies majority-owned by the State Treasury): `list_kind`, `confidence`,
-the role in the company and public positions.
-
-`sanctions` is `null` when nothing matched.
+`sanctions` is `null` when the company is not on the list. When present, `entries`
+include the name on the list, listed and removed dates, restrictive measures, and
+the legal grounds. Polish text stays in `measures` / `justification`; English and
+German are in `measures_i18n` / `justification_i18n`.
 
 </dd>
 </dl>
@@ -4471,7 +3448,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsSecuredLiabilities(request: Registers.GetCompaniesKrsByKrsSecuredLiabilitiesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsSecuredLiabilities(request: Registers.GetCompaniesKrsByKrsSecuredLiabilitiesRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsSecuredLiabilitiesResponse, Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -4497,7 +3474,7 @@ Same data as MCP `get_company_secured_liabilities`. One request = one API call f
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsSecuredLiabilities({ krs: "0000759658" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsSecuredLiabilitiesResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError, discriminated with 'err.payload.kind'
 }
@@ -4517,7 +3494,7 @@ const result = await client.registers
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsSecuredLiabilitiesResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -4545,12 +3522,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsSecuredLiabilities(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsSecuredLiabilitiesResponse](src/models/companies-krs-secured-liabilities-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsSecuredLiabilities(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsSecuredLiabilitiesResponse, Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError&gt;</code>, with `result.value` of type <code>[CompaniesKrsSecuredLiabilitiesResponse](src/models/companies-krs-secured-liabilities-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -4564,7 +3541,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsTenders(request: Registers.GetCompaniesKrsByKrsTendersRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsTendersError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsTenders(request: Registers.GetCompaniesKrsByKrsTendersRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsTendersResponse, Registers.GetCompaniesKrsByKrsTendersError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -4589,7 +3566,7 @@ Same data as MCP `get_company_public_tenders / get_company_eu_tenders`. One requ
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsTenders({ krs: "0000028860" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsTendersResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsTendersError, discriminated with 'err.payload.kind'
 }
@@ -4607,7 +3584,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsTenders({ krs: "0000028860" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsTendersResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -4635,12 +3612,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsTenders(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsTendersResponse](src/models/companies-krs-tenders-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsTendersError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsTenders(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsTendersError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsTendersResponse, Registers.GetCompaniesKrsByKrsTendersError&gt;</code>, with `result.value` of type <code>[CompaniesKrsTendersResponse](src/models/companies-krs-tenders-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -4654,191 +3631,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getCompaniesKrsByKrsTrademarks(request: Registers.GetCompaniesKrsByKrsTrademarksRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Trademarks owned or applied for by the company in the Polish Patent Office (UPRP): counts (total, active, pending),
-first and last application date and the list with number, name, type, status, dates, Nice classes and link.
-Same data as MCP `get_company_trademarks`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsTrademarks({ krs: "0000300067" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers.getCompaniesKrsByKrsTrademarks({ krs: "0000300067" }).asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsTrademarks(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsTrademarks(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, ApiError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsTransportLicenses(request: Registers.GetCompaniesKrsByKrsTransportLicensesRequest, options?: RequestOptions): ApiPromise&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsTransportLicensesError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-KREPTD register of road transport undertakings (GITD) — EU community licences (goods over / up to 3.5 t,
-passengers) and national road carrier permits with number, status (`valid`, `suspended`, `withdrawn`,
-`revoked`, `expired`, …), issue and expiry dates, issuing authority, vehicle counts, current certified
-copies (wypisy) and `fleet_estimate` (max of permit vehicles, licence vehicles and current certified copies).
-Keyed by NIP. Same data as MCP `get_company_transport_licenses`. One request = one API call from the monthly quota.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.registers.getCompaniesKrsByKrsTransportLicenses({ krs: "0000044183" });
-  // TODO: Handle 'response' of type Record<string, unknown>
-} catch (err) {
-  // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsTransportLicensesError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.registers
-  .getCompaniesKrsByKrsTransportLicenses({ krs: "0000044183" })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type Record<string, unknown>
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>krs</code> | <code>string</code> | KRS input is normalized by stripping non-digits and left-padding to 10 digits. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.registers.getCompaniesKrsByKrsTransportLicenses(request)`
-
-- **OnSuccess**: <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsTransportLicensesError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.registers.getCompaniesKrsByKrsTransportLicenses(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Record&lt;string, unknown&gt;, Registers.GetCompaniesKrsByKrsTransportLicensesError&gt;</code>, with `result.value` of type <code>Record&lt;string, unknown&gt;</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getCompaniesKrsByKrsWasteRegistry(request: Registers.GetCompaniesKrsByKrsWasteRegistryRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsWasteRegistryError&gt;</code></summary>
+<summary><code>getCompaniesKrsByKrsWasteRegistry(request: Registers.GetCompaniesKrsByKrsWasteRegistryRequest, options?: RequestOptions): ApiPromise&lt;CompaniesKrsWasteRegistryResponse, Registers.GetCompaniesKrsByKrsWasteRegistryError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -4863,7 +3656,7 @@ Same data as MCP `get_company_waste_registry`. One request = one API call from t
 ```ts
 try {
   const response = await client.registers.getCompaniesKrsByKrsWasteRegistry({ krs: "0000028860" });
-  // TODO: Handle 'response' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Handle 'response' of type CompaniesKrsWasteRegistryResponse
 } catch (err) {
   // TODO: Handle 'err' of type Registers.GetCompaniesKrsByKrsWasteRegistryError, discriminated with 'err.payload.kind'
 }
@@ -4881,7 +3674,7 @@ try {
 const result = await client.registers.getCompaniesKrsByKrsWasteRegistry({ krs: "0000028860" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CompaniesKrsBeneficiariesResponse
+  // TODO: Use 'result.value' of type CompaniesKrsWasteRegistryResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -4909,12 +3702,12 @@ if (result.ok) {
 
 **Direct**: `await client.registers.getCompaniesKrsByKrsWasteRegistry(request)`
 
-- **OnSuccess**: <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[CompaniesKrsWasteRegistryResponse](src/models/companies-krs-waste-registry-response.ts)</code>
 - **OnError**: throws <code>[Registers.GetCompaniesKrsByKrsWasteRegistryError](src/resources/registers.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.registers.getCompaniesKrsByKrsWasteRegistry(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsWasteRegistryError&gt;</code>, with `result.value` of type <code>[CompaniesKrsBeneficiariesResponse](src/models/companies-krs-beneficiaries-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CompaniesKrsWasteRegistryResponse, Registers.GetCompaniesKrsByKrsWasteRegistryError&gt;</code>, with `result.value` of type <code>[CompaniesKrsWasteRegistryResponse](src/models/companies-krs-waste-registry-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[CompabaseError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -5080,17 +3873,17 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
-| <code>status?</code> | <code>[StatusGetTenders](src/models/status-get-tenders.ts)</code> | Open tenders or awarded contracts. |
+| <code>status?</code> | <code>[Status](src/models/status.ts)</code> | Open tenders or awarded contracts. |
 | <code>industry?</code> | <code>string</code> | CPV group or 2-digit CPV division. |
-| <code>source?</code> | <code>[SourceGetTenders](src/models/source-get-tenders.ts)</code> | National (BZP) or EU (TED) notices. |
+| <code>source?</code> | <code>[Source](src/models/source.ts)</code> | National (BZP) or EU (TED) notices. |
 | <code>region?</code> | <code>string</code> | Voivodeship. |
 | <code>city?</code> | <code>string</code> | City of the contracting authority. |
 | <code>postal?</code> | <code>string</code> | Postal code prefix. |
-| <code>kind?</code> | <code>[Kind1GetTenders](src/models/kind1-get-tenders.ts)</code> | Contract type. |
+| <code>kind?</code> | <code>[Kind](src/models/kind.ts)</code> | Contract type. |
 | <code>valueMin?</code> | <code>number</code> | Minimum estimated value (in `currency`). |
 | <code>valueMax?</code> | <code>number</code> | Maximum estimated value (in `currency`). |
-| <code>currency?</code> | <code>[CurrencyGetTenders](src/models/currency-get-tenders.ts)</code> | Currency of value filters and returned values. |
-| <code>limit?</code> | <code>[LimitGetTenders](src/models/limit-get-tenders.ts)</code> | Page size. |
+| <code>currency?</code> | <code>[Currency](src/models/currency.ts)</code> | Currency of value filters and returned values. |
+| <code>limit?</code> | <code>[Limit](src/models/limit.ts)</code> | Page size. |
 | <code>offset?</code> | <code>number</code> | Zero-based offset (max 2000). |
 
 </dd>
@@ -5179,8 +3972,8 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
-| <code>industry?</code> | <code>[IndustryGetTendersAwards](src/models/industry-get-tenders-awards.ts)</code> | Industry filter. |
-| <code>min?</code> | <code>[MinGetTendersAwards](src/models/min-get-tenders-awards.ts)</code> | Minimum contract value in PLN (default 1000000). |
+| <code>industry?</code> | <code>[Industry](src/models/industry.ts)</code> | Industry filter. |
+| <code>min?</code> | <code>[Min](src/models/min.ts)</code> | Minimum contract value in PLN (default 1000000). |
 
 </dd>
 </dl>

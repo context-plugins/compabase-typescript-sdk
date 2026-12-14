@@ -12,11 +12,62 @@ import {
   type CompaniesKrsBeneficiariesResponse,
 } from "../models/companies-krs-beneficiaries-response.js";
 import {
+  companiesKrsCourtGazetteResponseSchema,
+  type CompaniesKrsCourtGazetteResponse,
+} from "../models/companies-krs-court-gazette-response.js";
+import {
+  companiesKrsEnergyLicensesResponseSchema,
+  type CompaniesKrsEnergyLicensesResponse,
+} from "../models/companies-krs-energy-licenses-response.js";
+import {
+  companiesKrsEuFundsResponseSchema,
+  type CompaniesKrsEuFundsResponse,
+} from "../models/companies-krs-eu-funds-response.js";
+import {
+  companiesKrsEuGrantsResponseSchema,
+  type CompaniesKrsEuGrantsResponse,
+} from "../models/companies-krs-eu-grants-response.js";
+import {
+  companiesKrsFilingTimelinessResponseSchema,
+  type CompaniesKrsFilingTimelinessResponse,
+} from "../models/companies-krs-filing-timeliness-response.js";
+import {
+  companiesKrsFinancialLicensesResponseSchema,
+  type CompaniesKrsFinancialLicensesResponse,
+} from "../models/companies-krs-financial-licenses-response.js";
+import {
+  companiesKrsInsolvencyResponseSchema,
+  type CompaniesKrsInsolvencyResponse,
+} from "../models/companies-krs-insolvency-response.js";
+import {
+  companiesKrsProcurementCounterpartiesResponseSchema,
+  type CompaniesKrsProcurementCounterpartiesResponse,
+} from "../models/companies-krs-procurement-counterparties-response.js";
+import {
+  companiesKrsPublicAidResponseSchema,
+  type CompaniesKrsPublicAidResponse,
+} from "../models/companies-krs-public-aid-response.js";
+import {
+  companiesKrsRealEstateResponseSchema,
+  type CompaniesKrsRealEstateResponse,
+} from "../models/companies-krs-real-estate-response.js";
+import {
   companiesKrsSanctionsResponseSchema,
   type CompaniesKrsSanctionsResponse,
 } from "../models/companies-krs-sanctions-response.js";
+import {
+  companiesKrsSecuredLiabilitiesResponseSchema,
+  type CompaniesKrsSecuredLiabilitiesResponse,
+} from "../models/companies-krs-secured-liabilities-response.js";
+import {
+  companiesKrsTendersResponseSchema,
+  type CompaniesKrsTendersResponse,
+} from "../models/companies-krs-tenders-response.js";
+import {
+  companiesKrsWasteRegistryResponseSchema,
+  type CompaniesKrsWasteRegistryResponse,
+} from "../models/companies-krs-waste-registry-response.js";
 import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import { langVariantImzanoSchema, type LangVariantImzano } from "../models/lang-variant-imzano.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -36,91 +87,7 @@ export class Registers {
   }
 
   /**
-   * getCeidgNipByNipFacilities
-   *
-   * @remarks
-   * Pharmacies and pharmacy points from the Pharmacy Register (Centrum e-Zdrowia) and schools,
-   * kindergartens and other educational institutions from RSPO run by the company: counts, number
-   * of students, number of towns and the list of facilities with address and status. Same data as
-   * MCP `get_company_facilities`. One request = one API call from the monthly quota.
-   *
-   * @returns Facilities (null when the company runs none).
-   *
-   * @throws {@link Registers.GetCeidgNipByNipFacilitiesError} when the API answers with an error
-   * status — narrow on `err.payload.kind`
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCeidgNipByNipFacilities(
-    request: Registers.GetCeidgNipByNipFacilitiesRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, Registers.GetCeidgNipByNipFacilitiesError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/ceidg/nip/{nip}/facilities"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "nip", value: request.nip, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: Registers.GetCeidgNipByNipFacilitiesError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCeidgNipByNipMarketEnvironment
-   *
-   * @remarks
-   * Same as `/companies/krs/{krs}/market-environment` for sole proprietors (CEIDG) with a public
-   * profile, matched by the main PKD class (PKD 2007 or PKD 2025). Indicators include the
-   * latest-month GUS retail price of what the industry sells (e.g. a men's haircut for
-   * hairdressers, a 5 km taxi ride for taxi drivers, bread for bakeries). Same data as MCP
-   * `get_company_market_environment` called with `nip`. One request = one API call from the monthly
-   * quota.
-   *
-   * @returns Market environment.
-   *
-   * @throws {@link Registers.GetCeidgNipByNipMarketEnvironmentError} when the API answers with an
-   * error status — narrow on `err.payload.kind`
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCeidgNipByNipMarketEnvironment(
-    request: Registers.GetCeidgNipByNipMarketEnvironmentRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, Registers.GetCeidgNipByNipMarketEnvironmentError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/ceidg/nip/{nip}/market-environment"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "nip", value: request.nip, schema: s.string() }],
-        query: [
-          { name: "lang", value: request.lang, schema: s.optional(s.lazy(() => langVariantImzanoSchema)) },
-        ],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: Registers.GetCeidgNipByNipMarketEnvironmentError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCeidgNipByNipNfzQueues
+   * NFZ waiting lists by NIP
    *
    * @remarks
    * NFZ (National Health Fund) waiting lists of a healthcare provider by NIP (sole proprietors and
@@ -166,7 +133,7 @@ export class Registers {
   }
 
   /**
-   * getCeidgNipByNipProcurementCounterparties
+   * Public procurement counterparties by NIP
    *
    * @remarks
    * Buyers, contractors and consortium partners of a company or a sole proprietor (public CEIDG
@@ -205,46 +172,7 @@ export class Registers {
   }
 
   /**
-   * getCeidgNipByNipTransportLicenses
-   *
-   * @remarks
-   * Same as `/companies/krs/{krs}/transport-licenses` for sole proprietors with a public profile
-   * (and any company) by NIP. Same data as MCP `get_company_transport_licenses`. One request = one
-   * API call from the monthly quota.
-   *
-   * @returns KREPTD licences and permits; 404 when the NIP is not in KREPTD.
-   *
-   * @throws {@link Registers.GetCeidgNipByNipTransportLicensesError} when the API answers with an
-   * error status — narrow on `err.payload.kind`
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCeidgNipByNipTransportLicenses(
-    request: Registers.GetCeidgNipByNipTransportLicensesRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, Registers.GetCeidgNipByNipTransportLicensesError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/ceidg/nip/{nip}/transport-licenses"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "nip", value: request.nip, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: Registers.GetCeidgNipByNipTransportLicensesError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCeidgNipByNipWebsiteFacts
+   * Facts from the website by NIP
    *
    * @remarks
    * Same as `/companies/krs/{krs}/website-facts` for sole proprietors with a public profile (and
@@ -283,46 +211,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsArticles
-   *
-   * @remarks
-   * Full text of the company's latest articles of association or statute (umowa spółki / statut)
-   * from the KRS register files (RAR, Repozytorium Akt Rejestrowych), with document metadata. `doc`
-   * and `text` are null when the document is not available. Same data as MCP
-   * `get_company_articles`. One request = one API call from the monthly quota.
-   *
-   * @returns Latest articles of association / statute.
-   *
-   * @throws {@link ApiError} when the API answers with an error status
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsArticles(
-    request: Registers.GetCompaniesKrsByKrsArticlesRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, ApiError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/articles"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: ApiError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsBeneficiaries
+   * Beneficial owners (CRBR)
    *
    * @remarks
    * Beneficial owners of a KRS company from the Central Register of Beneficial Owners (CRBR) —
@@ -362,49 +251,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsCorporateTax
-   *
-   * @remarks
-   * Individual CIT data published by the Ministry of Finance for the largest taxpayers (revenue
-   * above EUR 50 million) and tax capital groups: revenue, costs, income, loss, tax base and tax
-   * due per year (PLN with EUR/USD), effective rate and national rank by tax due. Revenue, costs
-   * and income are tax-return categories, not accounting figures, so they differ from the financial
-   * statement. Same data as MCP `get_company_corporate_tax`. One request = one API call from the
-   * monthly quota.
-   *
-   * @returns CIT data (null when the company is not in the published lists).
-   *
-   * @throws {@link Registers.GetCompaniesKrsByKrsCorporateTaxError} when the API answers with an
-   * error status — narrow on `err.payload.kind`
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsCorporateTax(
-    request: Registers.GetCompaniesKrsByKrsCorporateTaxRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsCorporateTaxError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/corporate-tax"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: Registers.GetCompaniesKrsByKrsCorporateTaxError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsCourtGazette
+   * Court and Commercial Gazette notices (MSiG)
    *
    * @remarks
    * Notices about the company published in the Court and Commercial Gazette (Monitor Sądowy i
@@ -424,7 +271,7 @@ export class Registers {
   getCompaniesKrsByKrsCourtGazette(
     request: Registers.GetCompaniesKrsByKrsCourtGazetteRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsCourtGazetteError> {
+  ): ApiPromise<CompaniesKrsCourtGazetteResponse, Registers.GetCompaniesKrsByKrsCourtGazetteError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -436,7 +283,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsCourtGazetteResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsCourtGazetteError,
       },
       options,
@@ -444,7 +291,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsEnergyLicenses
+   * Energy concessions (URE)
    *
    * @remarks
    * Energy Regulatory Office (URE) concessions — electricity, gas, heat and liquid fuels — with
@@ -463,7 +310,7 @@ export class Registers {
   getCompaniesKrsByKrsEnergyLicenses(
     request: Registers.GetCompaniesKrsByKrsEnergyLicensesRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEnergyLicensesError> {
+  ): ApiPromise<CompaniesKrsEnergyLicensesResponse, Registers.GetCompaniesKrsByKrsEnergyLicensesError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -475,7 +322,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsEnergyLicensesResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsEnergyLicensesError,
       },
       options,
@@ -483,7 +330,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsEuFunds
+   * European Funds projects (FE)
    *
    * @remarks
    * EU cohesion-fund projects (Fundusze Europejskie, official MFiPR project lists) — programme, EU
@@ -503,7 +350,7 @@ export class Registers {
   getCompaniesKrsByKrsEuFunds(
     request: Registers.GetCompaniesKrsByKrsEuFundsRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEuFundsError> {
+  ): ApiPromise<CompaniesKrsEuFundsResponse, Registers.GetCompaniesKrsByKrsEuFundsError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -515,7 +362,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsEuFundsResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsEuFundsError,
       },
       options,
@@ -523,7 +370,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsEuGrants
+   * European Commission grants (FTS)
    *
    * @remarks
    * European Commission Financial Transparency System awards — Horizon, LIFE, Erasmus+ and other
@@ -542,7 +389,7 @@ export class Registers {
   getCompaniesKrsByKrsEuGrants(
     request: Registers.GetCompaniesKrsByKrsEuGrantsRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEuGrantsError> {
+  ): ApiPromise<CompaniesKrsEuGrantsResponse, Registers.GetCompaniesKrsByKrsEuGrantsError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -554,7 +401,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsEuGrantsResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsEuGrantsError,
       },
       options,
@@ -562,47 +409,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsFacilities
-   *
-   * @remarks
-   * Pharmacies and pharmacy points from the Pharmacy Register (Centrum e-Zdrowia) and schools,
-   * kindergartens and other educational institutions from RSPO run by the company: counts, number
-   * of students, number of towns and the list of facilities with address and status. Same data as
-   * MCP `get_company_facilities`. One request = one API call from the monthly quota.
-   *
-   * @returns Facilities (null when the company runs none).
-   *
-   * @throws {@link Registers.GetCompaniesKrsByKrsFacilitiesError} when the API answers with an
-   * error status — narrow on `err.payload.kind`
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsFacilities(
-    request: Registers.GetCompaniesKrsByKrsFacilitiesRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsFacilitiesError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/facilities"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: Registers.GetCompaniesKrsByKrsFacilitiesError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsFilingTimeliness
+   * Financial statement filing timeliness
    *
    * @remarks
    * For each recent financial year: period end, the date the annual financial statement was filed
@@ -624,7 +431,7 @@ export class Registers {
   getCompaniesKrsByKrsFilingTimeliness(
     request: Registers.GetCompaniesKrsByKrsFilingTimelinessRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsFilingTimelinessError> {
+  ): ApiPromise<CompaniesKrsFilingTimelinessResponse, Registers.GetCompaniesKrsByKrsFilingTimelinessError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -636,7 +443,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsFilingTimelinessResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsFilingTimelinessError,
       },
       options,
@@ -644,7 +451,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsFinancialLicenses
+   * Financial supervision entries (KNF)
    *
    * @remarks
    * Polish Financial Supervision Authority (KNF) registers — licences and entries of banks, payment
@@ -665,7 +472,7 @@ export class Registers {
   getCompaniesKrsByKrsFinancialLicenses(
     request: Registers.GetCompaniesKrsByKrsFinancialLicensesRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsFinancialLicensesError> {
+  ): ApiPromise<CompaniesKrsFinancialLicensesResponse, Registers.GetCompaniesKrsByKrsFinancialLicensesError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -677,7 +484,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsFinancialLicensesResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsFinancialLicensesError,
       },
       options,
@@ -685,7 +492,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsGpw
+   * Warsaw Stock Exchange (GPW)
    *
    * @remarks
    * Listing snapshot for a KRS company matched to GPW Main Market, NewConnect, or GlobalConnect:
@@ -735,7 +542,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsInsolvency
+   * Insolvency and restructuring proceedings (KRZ)
    *
    * @remarks
    * Bankruptcy and restructuring proceedings from the National Debtor Register (Krajowy Rejestr
@@ -754,7 +561,7 @@ export class Registers {
   getCompaniesKrsByKrsInsolvency(
     request: Registers.GetCompaniesKrsByKrsInsolvencyRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsInsolvencyError> {
+  ): ApiPromise<CompaniesKrsInsolvencyResponse, Registers.GetCompaniesKrsByKrsInsolvencyError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -766,7 +573,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsInsolvencyResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsInsolvencyError,
       },
       options,
@@ -774,55 +581,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsMarketEnvironment
-   *
-   * @remarks
-   * Market environment of the company's industry, matched by its NAICS classification (else PKD
-   * 2007 class) and offer (CPV): a one-sentence `summary` with `tone` (favourable, unfavourable,
-   * mixed, stable) and up to 4 strongest, non-overlapping `indicators`. Each indicator has a
-   * `headline`, a concrete `observation` with figures, `impact` on the company (positive, negative,
-   * neutral), `source`, `unit` and the time `series`. Indicators: revenue growth and median net
-   * margin of comparable companies computed from KRS financial statements (yearly), demand (sales
-   * or services volume, output), prices and bankruptcies from Monitly (Eurostat, GUS; monthly or
-   * quarterly), retail prices of what the company offers. Texts in `lang` (pl, en, de; default pl).
-   * `market_environment` is null when no statistics match the company's industry. Same data as MCP
-   * `get_company_market_environment`. One request = one API call from the monthly quota.
-   *
-   * @returns Market environment (null when no statistics match the company's industry).
-   *
-   * @throws {@link Registers.GetCompaniesKrsByKrsMarketEnvironmentError} when the API answers with
-   * an error status — narrow on `err.payload.kind`
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsMarketEnvironment(
-    request: Registers.GetCompaniesKrsByKrsMarketEnvironmentRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsMarketEnvironmentError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/market-environment"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [
-          { name: "lang", value: request.lang, schema: s.optional(s.lazy(() => langVariantImzanoSchema)) },
-        ],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: Registers.GetCompaniesKrsByKrsMarketEnvironmentError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsNfzContracts
+   * NFZ contracts
    *
    * @remarks
    * NFZ (National Health Fund) contracts of a healthcare provider — contract value per year since
@@ -861,7 +620,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsNfzQueues
+   * NFZ waiting lists
    *
    * @remarks
    * NFZ (National Health Fund) waiting lists of a healthcare provider from the NFZ "Terminy
@@ -906,7 +665,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsProcurementCounterparties
+   * Public procurement counterparties
    *
    * @remarks
    * Buyers the company most often wins public contracts from, contractors it most often awards
@@ -928,7 +687,7 @@ export class Registers {
     request: Registers.GetCompaniesKrsByKrsProcurementCounterpartiesRequest,
     options?: RequestOptions,
   ): ApiPromise<
-    CompaniesKrsBeneficiariesResponse,
+    CompaniesKrsProcurementCounterpartiesResponse,
     Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError
   > {
     return this.#rawClient.execute(
@@ -942,7 +701,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsProcurementCounterpartiesResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError,
       },
       options,
@@ -950,47 +709,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsProcurementDisputes
-   *
-   * @remarks
-   * National Appeal Chamber (Krajowa Izba Odwoławcza, KIO) rulings in public procurement disputes
-   * involving the company: appeal counts by outcome (upheld, dismissed, discontinued, rejected),
-   * cases as participant or contracting authority, and the list of rulings with case number, date,
-   * role, outcome, counterparty, topic and link. Same data as MCP
-   * `get_company_procurement_disputes`. One request = one API call from the monthly quota.
-   *
-   * @returns KIO rulings (null when none are on record).
-   *
-   * @throws {@link ApiError} when the API answers with an error status
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsProcurementDisputes(
-    request: Registers.GetCompaniesKrsByKrsProcurementDisputesRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, ApiError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/procurement-disputes"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: ApiError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsPublicAid
+   * Public aid received (SUDOP)
    *
    * @remarks
    * Public aid and de minimis aid from SUDOP (UOKiK) — full case list with amount, grantor, aid
@@ -1009,7 +728,7 @@ export class Registers {
   getCompaniesKrsByKrsPublicAid(
     request: Registers.GetCompaniesKrsByKrsPublicAidRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsPublicAidError> {
+  ): ApiPromise<CompaniesKrsPublicAidResponse, Registers.GetCompaniesKrsByKrsPublicAidError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -1021,7 +740,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsPublicAidResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsPublicAidError,
       },
       options,
@@ -1029,128 +748,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsPublicBenefit
-   *
-   * @remarks
-   * Whether the organisation is on the NIW-CRSO list of public benefit organisations eligible for
-   * 1.5% of personal income tax, and the amounts transferred by tax offices per year with
-   * approximate number of donors, national and regional rank and year-on-year change. Same data as
-   * MCP `get_company_public_benefit`. One request = one API call from the monthly quota.
-   *
-   * @returns OPP data (null when the organisation is neither listed nor received transfers).
-   *
-   * @throws {@link Registers.GetCompaniesKrsByKrsPublicBenefitError} when the API answers with an
-   * error status — narrow on `err.payload.kind`
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsPublicBenefit(
-    request: Registers.GetCompaniesKrsByKrsPublicBenefitRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsPublicBenefitError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/public-benefit"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: Registers.GetCompaniesKrsByKrsPublicBenefitError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsPublicContracts
-   *
-   * @remarks
-   * Contracts the company signed with public-sector bodies as contractor, from the Central Register
-   * of Contracts (CRU, Ministry of Finance): counts, total value in PLN/USD/EUR, number of buyers,
-   * top buyers and the list of contracts with date, subject (with EN/DE translation), value, buyer,
-   * status and link. Same data as MCP `get_company_public_contracts`. One request = one API call
-   * from the monthly quota.
-   *
-   * @returns Public contracts (null when none are on record).
-   *
-   * @throws {@link ApiError} when the API answers with an error status
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsPublicContracts(
-    request: Registers.GetCompaniesKrsByKrsPublicContractsRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, ApiError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/public-contracts"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: ApiError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsRailPunctuality
-   *
-   * @remarks
-   * Train punctuality of a passenger rail carrier from PKP PLK open rail data (last 30 days): runs,
-   * share on time (arrival at the final station under 6 minutes late, as in UTK statistics),
-   * average delay, cancellations, comparison with all carriers in Poland and rank, day-by-day
-   * series, punctuality by category/line, worst trains and runs, other carriers. `rail_punctuality`
-   * is null for companies that are not rail carriers. Same data as MCP
-   * `get_company_rail_punctuality`. One request = one API call from the monthly quota.
-   *
-   * @returns Train punctuality (null when the company is not a rail carrier).
-   *
-   * @throws {@link ApiError} when the API answers with an error status
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsRailPunctuality(
-    request: Registers.GetCompaniesKrsByKrsRailPunctualityRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, ApiError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/rail-punctuality"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: ApiError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsRealEstate
+   * Real estate (financial statements)
    *
    * @remarks
    * Company real estate from the latest financial statement (period ending 2025+): land incl.
@@ -1171,7 +769,7 @@ export class Registers {
   getCompaniesKrsByKrsRealEstate(
     request: Registers.GetCompaniesKrsByKrsRealEstateRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsRealEstateError> {
+  ): ApiPromise<CompaniesKrsRealEstateResponse, Registers.GetCompaniesKrsByKrsRealEstateError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -1183,7 +781,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsRealEstateResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsRealEstateError,
       },
       options,
@@ -1191,24 +789,18 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsSanctions
+   * MSWiA sanctions listing
    *
    * @remarks
-   * Sanctions and PEP screening for a KRS company.
+   * Official Polish Ministry of the Interior and Administration (MSWiA) sanctions listing for a KRS
+   * company matched by KRS, NIP, or REGON.
    *
-   * Entries with `kind: entity` (or no `kind`) are the company itself on a sanctions list (MSWiA,
-   * EU, US, UK, World Bank), matched by KRS, NIP or REGON: the name on the list, listed and removed
-   * dates, restrictive measures and the legal grounds. Polish text stays in `measures` /
-   * `justification`; English and German are in `measures_i18n` / `justification_i18n`.
+   * `sanctions` is `null` when the company is not on the list. When present, `entries` include the
+   * name on the list, listed and removed dates, restrictive measures, and the legal grounds. Polish
+   * text stays in `measures` / `justification`; English and German are in `measures_i18n` /
+   * `justification_i18n`.
    *
-   * Entries with `kind: person` are board members, proxies, owners and beneficial owners matched to
-   * sanctions lists (EU, UN, US, UK, MSWiA) or to PEP sources (Sejm, Wikidata, boards of companies
-   * majority-owned by the State Treasury): `list_kind`, `confidence`, the role in the company and
-   * public positions.
-   *
-   * `sanctions` is `null` when nothing matched.
-   *
-   * @returns Sanctions and PEP payload. `sanctions` is null when nothing matched.
+   * @returns Sanctions payload. `sanctions` is null when the company is not listed.
    *
    * @throws {@link Registers.GetCompaniesKrsByKrsSanctionsError} when the API answers with an error
    * status — narrow on `err.payload.kind`
@@ -1240,7 +832,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsSecuredLiabilities
+   * Secured liabilities (mortgages and pledges)
    *
    * @remarks
    * Secured liabilities disclosed in the notes to the latest financial statement (period ending
@@ -1260,7 +852,10 @@ export class Registers {
   getCompaniesKrsByKrsSecuredLiabilities(
     request: Registers.GetCompaniesKrsByKrsSecuredLiabilitiesRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError> {
+  ): ApiPromise<
+    CompaniesKrsSecuredLiabilitiesResponse,
+    Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError
+  > {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -1272,7 +867,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsSecuredLiabilitiesResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError,
       },
       options,
@@ -1280,7 +875,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsTenders
+   * Public procurement of a company (BZP + TED)
    *
    * @remarks
    * Public procurement of one company: national tenders from the Public Procurement Bulletin (BZP)
@@ -1300,7 +895,7 @@ export class Registers {
   getCompaniesKrsByKrsTenders(
     request: Registers.GetCompaniesKrsByKrsTendersRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsTendersError> {
+  ): ApiPromise<CompaniesKrsTendersResponse, Registers.GetCompaniesKrsByKrsTendersError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -1312,7 +907,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsTendersResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsTendersError,
       },
       options,
@@ -1320,88 +915,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsTrademarks
-   *
-   * @remarks
-   * Trademarks owned or applied for by the company in the Polish Patent Office (UPRP): counts
-   * (total, active, pending), first and last application date and the list with number, name, type,
-   * status, dates, Nice classes and link. Same data as MCP `get_company_trademarks`. One request =
-   * one API call from the monthly quota.
-   *
-   * @returns Trademarks (null when none are on record).
-   *
-   * @throws {@link ApiError} when the API answers with an error status
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsTrademarks(
-    request: Registers.GetCompaniesKrsByKrsTrademarksRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, ApiError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/trademarks"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: ApiError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsTransportLicenses
-   *
-   * @remarks
-   * KREPTD register of road transport undertakings (GITD) — EU community licences (goods over / up
-   * to 3.5 t, passengers) and national road carrier permits with number, status (`valid`,
-   * `suspended`, `withdrawn`, `revoked`, `expired`, …), issue and expiry dates, issuing authority,
-   * vehicle counts, current certified copies (wypisy) and `fleet_estimate` (max of permit vehicles,
-   * licence vehicles and current certified copies). Keyed by NIP. Same data as MCP
-   * `get_company_transport_licenses`. One request = one API call from the monthly quota.
-   *
-   * @returns KREPTD entry (`transport` is null when the company holds no licence or permit).
-   *
-   * @throws {@link Registers.GetCompaniesKrsByKrsTransportLicensesError} when the API answers with
-   * an error status — narrow on `err.payload.kind`
-   *
-   * @throws {@link CompabaseError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getCompaniesKrsByKrsTransportLicenses(
-    request: Registers.GetCompaniesKrsByKrsTransportLicensesRequest,
-    options?: RequestOptions,
-  ): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsTransportLicensesError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/companies/krs/{krs}/transport-licenses"),
-        auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
-        pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: s.record(s.string(), s.unknown()) },
-        errorFactory: Registers.GetCompaniesKrsByKrsTransportLicensesError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getCompaniesKrsByKrsWasteRegistry
+   * Waste and packaging register (BDO)
    *
    * @remarks
    * BDO register (waste, products and packaging) — registration number, number of sites, activity
@@ -1420,7 +934,7 @@ export class Registers {
   getCompaniesKrsByKrsWasteRegistry(
     request: Registers.GetCompaniesKrsByKrsWasteRegistryRequest,
     options?: RequestOptions,
-  ): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsWasteRegistryError> {
+  ): ApiPromise<CompaniesKrsWasteRegistryResponse, Registers.GetCompaniesKrsByKrsWasteRegistryError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -1432,7 +946,7 @@ export class Registers {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesKrsBeneficiariesResponseSchema },
+        success: { kind: "json", schema: companiesKrsWasteRegistryResponseSchema },
         errorFactory: Registers.GetCompaniesKrsByKrsWasteRegistryError,
       },
       options,
@@ -1440,7 +954,7 @@ export class Registers {
   }
 
   /**
-   * getCompaniesKrsByKrsWebsiteFacts
+   * Facts from the company website
    *
    * @remarks
    * Opening hours, branches, offer (CPV divisions and product/service names in PL/EN/DE),
@@ -1481,46 +995,6 @@ export class Registers {
 }
 
 export namespace Registers {
-  export type GetCeidgNipByNipFacilitiesRequest = {
-    /** 10-digit NIP of a sole proprietorship (CEIDG). */
-    nip: string;
-  };
-
-  export class GetCeidgNipByNipFacilitiesError extends ApiError {
-    declare readonly payload:
-      | Declared<"errorResponse", ErrorResponse>
-      | Declared<"errorResponse2", ErrorResponse>
-      | Declared<"errorResponse3", ErrorResponse>
-      | Declared<"errorResponse4", ErrorResponse>
-      | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetCeidgNipByNipFacilitiesError> = [
-      { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-    ];
-  }
-
-  export type GetCeidgNipByNipMarketEnvironmentRequest = {
-    /** 10-digit NIP (non-digits are stripped). */
-    nip: string;
-    /** Language of summary, headlines and observations. */
-    lang?: LangVariantImzano;
-  };
-
-  export class GetCeidgNipByNipMarketEnvironmentError extends ApiError {
-    declare readonly payload:
-      | Declared<"errorResponse", ErrorResponse>
-      | Declared<"error404", undefined>
-      | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetCeidgNipByNipMarketEnvironmentError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "error404", decode: { kind: "empty" } },
-    ];
-  }
-
   export type GetCeidgNipByNipNfzQueuesRequest = {
     nip: string;
     /**
@@ -1581,27 +1055,6 @@ export namespace Registers {
     ];
   }
 
-  export type GetCeidgNipByNipTransportLicensesRequest = {
-    /** 10-digit NIP (non-digits are stripped). */
-    nip: string;
-  };
-
-  export class GetCeidgNipByNipTransportLicensesError extends ApiError {
-    declare readonly payload:
-      | Declared<"errorResponse", ErrorResponse>
-      | Declared<"errorResponse2", ErrorResponse>
-      | Declared<"errorResponse3", ErrorResponse>
-      | Declared<"errorResponse4", ErrorResponse>
-      | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetCeidgNipByNipTransportLicensesError> = [
-      { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-    ];
-  }
-
   export type GetCeidgNipByNipWebsiteFactsRequest = {
     /** 10-digit NIP (non-digits are stripped). */
     nip: string;
@@ -1621,11 +1074,6 @@ export namespace Registers {
     ];
   }
 
-  export type GetCompaniesKrsByKrsArticlesRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
-
   export type GetCompaniesKrsByKrsBeneficiariesRequest = {
     /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
     krs: string;
@@ -1640,27 +1088,6 @@ export namespace Registers {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetCompaniesKrsByKrsBeneficiariesError> = [
-      { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-    ];
-  }
-
-  export type GetCompaniesKrsByKrsCorporateTaxRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
-
-  export class GetCompaniesKrsByKrsCorporateTaxError extends ApiError {
-    declare readonly payload:
-      | Declared<"errorResponse", ErrorResponse>
-      | Declared<"errorResponse2", ErrorResponse>
-      | Declared<"errorResponse3", ErrorResponse>
-      | Declared<"errorResponse4", ErrorResponse>
-      | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetCompaniesKrsByKrsCorporateTaxError> = [
       { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
       { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
       { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
@@ -1745,27 +1172,6 @@ export namespace Registers {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetCompaniesKrsByKrsEuGrantsError> = [
-      { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-    ];
-  }
-
-  export type GetCompaniesKrsByKrsFacilitiesRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
-
-  export class GetCompaniesKrsByKrsFacilitiesError extends ApiError {
-    declare readonly payload:
-      | Declared<"errorResponse", ErrorResponse>
-      | Declared<"errorResponse2", ErrorResponse>
-      | Declared<"errorResponse3", ErrorResponse>
-      | Declared<"errorResponse4", ErrorResponse>
-      | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetCompaniesKrsByKrsFacilitiesError> = [
       { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
       { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
       { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
@@ -1870,21 +1276,6 @@ export namespace Registers {
     ];
   }
 
-  export type GetCompaniesKrsByKrsMarketEnvironmentRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-    /** Language of summary, headlines and observations. */
-    lang?: LangVariantImzano;
-  };
-
-  export class GetCompaniesKrsByKrsMarketEnvironmentError extends ApiError {
-    declare readonly payload: Declared<"error404", undefined> | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetCompaniesKrsByKrsMarketEnvironmentError> = [
-      { on: 404, kind: "error404", decode: { kind: "empty" } },
-    ];
-  }
-
   export type GetCompaniesKrsByKrsNfzContractsRequest = {
     /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
     krs: string;
@@ -1967,11 +1358,6 @@ export namespace Registers {
     ];
   }
 
-  export type GetCompaniesKrsByKrsProcurementDisputesRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
-
   export type GetCompaniesKrsByKrsPublicAidRequest = {
     /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
     krs: string;
@@ -1992,37 +1378,6 @@ export namespace Registers {
       { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
     ];
   }
-
-  export type GetCompaniesKrsByKrsPublicBenefitRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
-
-  export class GetCompaniesKrsByKrsPublicBenefitError extends ApiError {
-    declare readonly payload:
-      | Declared<"errorResponse", ErrorResponse>
-      | Declared<"errorResponse2", ErrorResponse>
-      | Declared<"errorResponse3", ErrorResponse>
-      | Declared<"errorResponse4", ErrorResponse>
-      | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetCompaniesKrsByKrsPublicBenefitError> = [
-      { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-    ];
-  }
-
-  export type GetCompaniesKrsByKrsPublicContractsRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
-
-  export type GetCompaniesKrsByKrsRailPunctualityRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
 
   export type GetCompaniesKrsByKrsRealEstateRequest = {
     /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
@@ -2101,32 +1456,6 @@ export namespace Registers {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetCompaniesKrsByKrsTendersError> = [
-      { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-    ];
-  }
-
-  export type GetCompaniesKrsByKrsTrademarksRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
-
-  export type GetCompaniesKrsByKrsTransportLicensesRequest = {
-    /** KRS input is normalized by stripping non-digits and left-padding to 10 digits. */
-    krs: string;
-  };
-
-  export class GetCompaniesKrsByKrsTransportLicensesError extends ApiError {
-    declare readonly payload:
-      | Declared<"errorResponse", ErrorResponse>
-      | Declared<"errorResponse2", ErrorResponse>
-      | Declared<"errorResponse3", ErrorResponse>
-      | Declared<"errorResponse4", ErrorResponse>
-      | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetCompaniesKrsByKrsTransportLicensesError> = [
       { on: 404, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
       { on: 400, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
       { on: 401, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },

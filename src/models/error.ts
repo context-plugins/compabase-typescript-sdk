@@ -4,6 +4,7 @@ import { codeSchema, type Code } from "./code.js";
 
 /** Structured domain error (used by 400/404/429 responses). */
 export type Error = {
+  /** Machine-readable domain error code. */
   code?: Code;
   message?: string;
   details?: Record<string, unknown>;

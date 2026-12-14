@@ -38,18 +38,14 @@ Accessor: `client.financials` · Source: `src/resources/financials.ts` · 3 oper
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Financials.GetCompaniesKrsByKrsFinancialStatementsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Financials.GetCompaniesKrsByKrsFinancialStatementsRequest` (3):
+**Fields** — `Financials.GetCompaniesKrsByKrsFinancialStatementsRequest` (1):
 
 | Field | Channel | Type | Req |
 | --- | --- | --- | --- |
 | `krs` | `path` | `string` | yes |
-| `lang` | `query` | `LangGetCompaniesKrsByKrsFinancialStatements` | no |
-| `currency` | `query` | `CurrencyGetCompaniesKrsByKrsFinancialStatements` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `LangGetCompaniesKrsByKrsFinancialStatements` | `langGetCompaniesKrsByKrsFinancialStatementsSchema` | `src/models/lang-get-companies-krs-by-krs-financial-statements.ts` |
-| `CurrencyGetCompaniesKrsByKrsFinancialStatements` | `currencyGetCompaniesKrsByKrsFinancialStatementsSchema` | `src/models/currency-get-companies-krs-by-krs-financial-statements.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsStatistics

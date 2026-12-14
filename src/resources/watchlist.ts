@@ -23,7 +23,7 @@ export class Watchlist {
   }
 
   /**
-   * deleteWatchlistKrsByKrs
+   * Remove company from watchlist
    *
    * @remarks
    * Removes a KRS company from the watchlist of the user linked to the API key. Reverses `POST
@@ -63,7 +63,7 @@ export class Watchlist {
   }
 
   /**
-   * getWatchlist
+   * List watchlist
    *
    * @remarks
    * Lists companies on the watchlist of the **user account linked to the API key**. Requires
@@ -104,7 +104,7 @@ export class Watchlist {
   }
 
   /**
-   * postWatchlistKrsByKrs
+   * Add company to watchlist
    *
    * @remarks
    * Adds a company to the **watchlist of the user account linked to the API key**.

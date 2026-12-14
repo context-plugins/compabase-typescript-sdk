@@ -7,15 +7,7 @@ import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
-import {
-  currencyGetCompaniesKrsByKrsFinancialStatementsSchema,
-  type CurrencyGetCompaniesKrsByKrsFinancialStatements,
-} from "../models/currency-get-companies-krs-by-krs-financial-statements.js";
 import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  langGetCompaniesKrsByKrsFinancialStatementsSchema,
-  type LangGetCompaniesKrsByKrsFinancialStatements,
-} from "../models/lang-get-companies-krs-by-krs-financial-statements.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -33,7 +25,7 @@ export class Financials {
   }
 
   /**
-   * getCompaniesKrsByKrsFinancialDocuments
+   * Financial document inventory
    *
    * @remarks
    * Metadata list of financial documents for the company (periods, types, names). Returns metadata
@@ -75,17 +67,12 @@ export class Financials {
   }
 
   /**
-   * getCompaniesKrsByKrsFinancialStatements
+   * Financial statements
    *
    * @remarks
    * Returns financial metrics only (without company profile or document files), grouped by
    * statement year. Values include PLN/USD/EUR columns from `entity_financial_metrics` and
    * structured `esf_statement_lines` when extracted. XML files are on the documents endpoint.
-   *
-   * Every row has `insights` — the financial signals shown on the Compabase profile for that year
-   * and scope (standalone or consolidated) — and `metric_summaries` — the sentences next to each
-   * statement line on the profile (`revenue_total`, `ebitda`, `equity`, `cash_and_equivalents`, …:
-   * value, y/y change and structure). Plain text in `lang`, amounts in `currency`; empty when none.
    *
    * @returns Financial metrics grouped by year.
    *
@@ -106,18 +93,7 @@ export class Financials {
         urlTemplate: this.#servers.default("/companies/krs/{krs}/financial-statements"),
         auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
         pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [
-          {
-            name: "lang",
-            value: request.lang,
-            schema: s.optional(s.lazy(() => langGetCompaniesKrsByKrsFinancialStatementsSchema)),
-          },
-          {
-            name: "currency",
-            value: request.currency,
-            schema: s.optional(s.lazy(() => currencyGetCompaniesKrsByKrsFinancialStatementsSchema)),
-          },
-        ],
+        query: [],
         headers: [],
         body: { kind: "empty" },
       },
@@ -130,7 +106,7 @@ export class Financials {
   }
 
   /**
-   * getCompaniesKrsByKrsStatistics
+   * Peer statistics & rankings
    *
    * @remarks
    * Industry / region / country peer benchmarks and the company's rank positions. Use when
@@ -217,13 +193,6 @@ export namespace Financials {
      * INVALID_KRS`.
      */
     krs: string;
-    /** Language of `insights` and `metric_summaries`. */
-    lang?: LangGetCompaniesKrsByKrsFinancialStatements;
-    /**
-     * Currency of amounts inside `insights` and `metric_summaries` (statement figures keep their
-     * PLN/USD/EUR columns).
-     */
-    currency?: CurrencyGetCompaniesKrsByKrsFinancialStatements;
   };
 
   export class GetCompaniesKrsByKrsFinancialStatementsError extends ApiError {

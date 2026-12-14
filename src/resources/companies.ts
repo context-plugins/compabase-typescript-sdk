@@ -8,29 +8,15 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import {
-  companiesExportResponseSchema,
-  type CompaniesExportResponse,
-} from "../models/companies-export-response.js";
-import { companiesResponseSchema, type CompaniesResponse } from "../models/companies-response.js";
-import {
   companyCountResponseInternalSchema,
   type CompanyCountResponse,
 } from "../models/company-count-response.js";
-import {
-  currencyVariantThixfySchema,
-  type CurrencyVariantThixfy,
-} from "../models/currency-variant-thixfy.js";
-import { dirGetCompaniesSchema, type DirGetCompanies } from "../models/dir-get-companies.js";
+import { companyListResponseSchema, type CompanyListResponse } from "../models/company-list-response.js";
+import { Currency, currencySchema } from "../models/currency.js";
+import { Dir, dirSchema } from "../models/dir.js";
 import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  langGetCompaniesKrsByKrsSchema,
-  type LangGetCompaniesKrsByKrs,
-} from "../models/lang-get-companies-krs-by-krs.js";
-import {
-  localeGetCeidgNipByNipSchema,
-  type LocaleGetCeidgNipByNip,
-} from "../models/locale-get-ceidg-nip-by-nip.js";
-import { sortGetCompaniesSchema, type SortGetCompanies } from "../models/sort-get-companies.js";
+import { Locale, localeSchema } from "../models/locale.js";
+import { sortSchema, type Sort } from "../models/sort.js";
 import type { Servers } from "../servers.js";
 
 export class Companies {
@@ -45,7 +31,7 @@ export class Companies {
   }
 
   /**
-   * getCeidgNipByNip
+   * CEIDG profile by NIP
    *
    * @remarks
    * Sole-proprietor (CEIDG) profile by **NIP**. Subject to public CEIDG catalog visibility. Contact
@@ -84,13 +70,7 @@ export class Companies {
         urlTemplate: this.#servers.default("/ceidg/nip/{nip}"),
         auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
         pathParams: [{ name: "nip", value: request.nip, schema: s.string() }],
-        query: [
-          {
-            name: "locale",
-            value: request.locale,
-            schema: s.optional(s.lazy(() => localeGetCeidgNipByNipSchema)),
-          },
-        ],
+        query: [{ name: "locale", value: request.locale, schema: s.defaulted(localeSchema, Locale.En) }],
         headers: [],
         body: { kind: "empty" },
       },
@@ -103,7 +83,7 @@ export class Companies {
   }
 
   /**
-   * getCompanies
+   * Search and list companies
    *
    * @remarks
    * Uses the same search dataset as the public site. Filters combine with **AND** where applicable.
@@ -161,7 +141,7 @@ export class Companies {
   getCompanies(
     request: Companies.GetCompaniesRequest = {},
     options?: RequestOptions,
-  ): ApiPromise<CompaniesResponse, Companies.GetCompaniesError> {
+  ): ApiPromise<CompanyListResponse, Companies.GetCompaniesError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -176,11 +156,7 @@ export class Companies {
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "pkd", value: request.pkd, schema: s.optional(s.string()) },
           { name: "primary_only", value: request.primaryOnly, schema: s.defaulted(s.boolean(), true) },
-          {
-            name: "currency",
-            value: request.currency,
-            schema: s.optional(s.lazy(() => currencyVariantThixfySchema)),
-          },
+          { name: "currency", value: request.currency, schema: s.defaulted(currencySchema, Currency.Pln) },
           { name: "voivodeship", value: request.voivodeship, schema: s.optional(s.string()) },
           { name: "postal_code", value: request.postalCode, schema: s.optional(s.string()) },
           { name: "city", value: request.city, schema: s.optional(s.string()) },
@@ -248,14 +224,14 @@ export class Companies {
           { name: "legal_form", value: request.legalForm, schema: s.optional(s.string()) },
           { name: "has_email", value: request.hasEmail, schema: s.optional(s.boolean()) },
           { name: "has_website", value: request.hasWebsite, schema: s.optional(s.boolean()) },
-          { name: "sort", value: request.sort, schema: s.optional(s.lazy(() => sortGetCompaniesSchema)) },
-          { name: "dir", value: request.dir, schema: s.optional(s.lazy(() => dirGetCompaniesSchema)) },
+          { name: "sort", value: request.sort, schema: s.optional(s.lazy(() => sortSchema)) },
+          { name: "dir", value: request.dir, schema: s.defaulted(dirSchema, Dir.Desc) },
         ],
         headers: [],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesResponseSchema },
+        success: { kind: "json", schema: companyListResponseSchema },
         errorFactory: Companies.GetCompaniesError,
       },
       options,
@@ -263,7 +239,7 @@ export class Companies {
   }
 
   /**
-   * getCompaniesCount
+   * Count companies for current filters
    *
    * @remarks
    * Returns how many companies match the same **filter set** as `GET /companies`, without returning
@@ -296,11 +272,7 @@ export class Companies {
           { name: "keywords", value: request.keywords, schema: s.optional(s.string()) },
           { name: "pkd", value: request.pkd, schema: s.optional(s.string()) },
           { name: "primary_only", value: request.primaryOnly, schema: s.defaulted(s.boolean(), true) },
-          {
-            name: "currency",
-            value: request.currency,
-            schema: s.optional(s.lazy(() => currencyVariantThixfySchema)),
-          },
+          { name: "currency", value: request.currency, schema: s.defaulted(currencySchema, Currency.Pln) },
           { name: "voivodeship", value: request.voivodeship, schema: s.optional(s.string()) },
           { name: "postal_code", value: request.postalCode, schema: s.optional(s.string()) },
           { name: "city", value: request.city, schema: s.optional(s.string()) },
@@ -381,7 +353,7 @@ export class Companies {
   }
 
   /**
-   * getCompaniesExport
+   * Bulk company search export page
    *
    * @remarks
    * Same filters as `GET /companies`, with page size up to **500** (vs 100 on the standard list).
@@ -401,7 +373,7 @@ export class Companies {
   getCompaniesExport(
     request: Companies.GetCompaniesExportRequest = {},
     options?: RequestOptions,
-  ): ApiPromise<CompaniesExportResponse, Companies.GetCompaniesExportError> {
+  ): ApiPromise<CompanyListResponse, Companies.GetCompaniesExportError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -426,7 +398,7 @@ export class Companies {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: companiesExportResponseSchema },
+        success: { kind: "json", schema: companyListResponseSchema },
         errorFactory: Companies.GetCompaniesExportError,
       },
       options,
@@ -434,7 +406,7 @@ export class Companies {
   }
 
   /**
-   * getCompaniesKrsByKrs
+   * Full company profile
    *
    * @remarks
    * Returns full company profile addressed by **KRS** (Polish court registry number). Digits only;
@@ -443,8 +415,6 @@ export class Companies {
    * Integrations that only have a KRS number can call this directly. One request typically covers
    * enrichment for a company. The payload includes:
    * - `company` (identifiers, address, PKD, logo, capital),
-   * - `companyNiche` (detailed industry in words, an AI classification of what the company actually
-   *   does, in the `lang` language: pl, en or de) and `companyNaics` (its 6-digit NAICS code),
    * - `details.contacts` (email, phone, website, deliverability flags; email/phone revealed for API
    *   keys),
    * - `details.vat` (VAT whitelist status + bank accounts when known),
@@ -453,8 +423,8 @@ export class Companies {
    * - `financials.byYear` (metrics + `esf_statement_lines` when present; XML files are on the
    *   documents endpoint),
    * - `krz` (restructuring/insolvency proceedings summary),
-   * - `sanctions` (sanctions and PEP screening of the company and its people; `{ "entries": [] }`
-   *   when screened with no matches; dedicated read is `/companies/krs/{krs}/sanctions`),
+   * - `sanctions` (MSWiA sanctions listing with measures and grounds; omitted when the company is
+   *   not listed; dedicated read is `/companies/krs/{krs}/sanctions`),
    * - `sudop` (public aid / de minimis when checked),
    * - `bzp` (public procurement summary when present),
    * - `ure` (URE energy concessions when checked),
@@ -485,13 +455,7 @@ export class Companies {
         urlTemplate: this.#servers.default("/companies/krs/{krs}"),
         auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
         pathParams: [{ name: "krs", value: request.krs, schema: s.string() }],
-        query: [
-          {
-            name: "lang",
-            value: request.lang,
-            schema: s.optional(s.lazy(() => langGetCompaniesKrsByKrsSchema)),
-          },
-        ],
+        query: [],
         headers: [],
         body: { kind: "empty" },
       },
@@ -504,7 +468,7 @@ export class Companies {
   }
 
   /**
-   * getCompaniesKrsByKrsConnections
+   * Company connections
    *
    * @remarks
    * Graph of related companies and people linked through shared roles/ownership (same payload as
@@ -542,7 +506,7 @@ export class Companies {
   }
 
   /**
-   * getCompaniesKrsByKrsGroup
+   * Corporate group (GLEIF LEI register)
    *
    * @remarks
    * Corporate group of a Polish company from the global LEI register run by GLEIF, supplemented
@@ -584,7 +548,7 @@ export class Companies {
   }
 
   /**
-   * getCompaniesKrsByKrsStatus
+   * Legal status
    *
    * @remarks
    * Quick legal-status check (Active, Bankruptcy, Liquidation).
@@ -621,7 +585,7 @@ export class Companies {
   }
 
   /**
-   * getCompaniesKrsByKrsStructurePeople
+   * Structure & People
    *
    * @remarks
    * Returns ownership and management structure only (without profile or financial data): `roles`
@@ -663,8 +627,12 @@ export namespace Companies {
   export type GetCeidgNipByNipRequest = {
     /** NIP normalized to exactly 10 digits. */
     nip: string;
-    /** Language for PKD labels and `companySummary` (one locale key in the response). */
-    locale?: LocaleGetCeidgNipByNip;
+    /**
+     * Language for PKD labels and `companySummary` (one locale key in the response).
+     *
+     * @default Locale.En
+     */
+    locale?: Locale;
   };
 
   export class GetCeidgNipByNipError extends ApiError {
@@ -746,8 +714,10 @@ export namespace Companies {
      * `USD`, `EUR` (case-insensitive). Default is `PLN`. For `revenue_min` / `revenue_max`, the API
      * applies thresholds against: - `revenue_total` when `currency=PLN` - `revenue_total_usd` when
      * `currency=USD` - `revenue_total_eur` when `currency=EUR`
+     *
+     * @default Currency.Pln
      */
-    currency?: CurrencyVariantThixfy;
+    currency?: Currency;
     /**
      * Voivodeship / region filter. Compared to `company_search.region` **case-insensitively**
      * (lowercased on the server). Use the same spelling as stored in data (e.g. Polish voivodeship
@@ -860,9 +830,9 @@ export namespace Companies {
      * small companies). Not applied to free-text (`q`) or `keywords` searches, which keep relevance
      * order.
      */
-    sort?: SortGetCompanies;
-    /** Sort direction for `sort` (`asc` or `desc`, default `desc`). */
-    dir?: DirGetCompanies;
+    sort?: Sort;
+    /** Sort direction for `sort` (`asc` or `desc`, default `desc`). @default Dir.Desc */
+    dir?: Dir;
   };
 
   export const getCompaniesRequestSchema: Schema<GetCompaniesRequest> = s.lazySchema(() =>
@@ -874,7 +844,7 @@ export namespace Companies {
       cursor: s.optional(s.string()),
       pkd: s.optional(s.string()),
       primaryOnly: s.defaulted(s.boolean(), true),
-      currency: s.optional(s.lazy(() => currencyVariantThixfySchema)),
+      currency: s.defaulted(currencySchema, Currency.Pln),
       voivodeship: s.optional(s.string()),
       postalCode: s.optional(s.string()),
       city: s.optional(s.string()),
@@ -910,8 +880,8 @@ export namespace Companies {
       legalForm: s.optional(s.string()),
       hasEmail: s.optional(s.boolean()),
       hasWebsite: s.optional(s.boolean()),
-      sort: s.optional(s.lazy(() => sortGetCompaniesSchema)),
-      dir: s.optional(s.lazy(() => dirGetCompaniesSchema)),
+      sort: s.optional(s.lazy(() => sortSchema)),
+      dir: s.defaulted(dirSchema, Dir.Desc),
     }),
   );
 
@@ -966,8 +936,10 @@ export namespace Companies {
      * `USD`, `EUR` (case-insensitive). Default is `PLN`. For `revenue_min` / `revenue_max`, the API
      * applies thresholds against: - `revenue_total` when `currency=PLN` - `revenue_total_usd` when
      * `currency=USD` - `revenue_total_eur` when `currency=EUR`
+     *
+     * @default Currency.Pln
      */
-    currency?: CurrencyVariantThixfy;
+    currency?: Currency;
     /**
      * Voivodeship / region filter. Compared to `company_search.region` **case-insensitively**
      * (lowercased on the server). Use the same spelling as stored in data (e.g. Polish voivodeship
@@ -1207,12 +1179,6 @@ export namespace Companies {
      * INVALID_KRS`.
      */
     krs: string;
-    /**
-     * Language of `company_summary`, `companyNiche` and of translated labels (default pl for
-     * `company_summary`, en for `companyNiche` and labels). When the description is missing in that
-     * language, `company_summary` falls back to en, pl, de.
-     */
-    lang?: LangGetCompaniesKrsByKrs;
   };
 
   export class GetCompaniesKrsByKrsError extends ApiError {

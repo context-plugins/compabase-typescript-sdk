@@ -2,51 +2,9 @@
 
 # Registers — operations
 
-Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 operations · Request and error types: namespace `Registers`
+Accessor: `client.registers` · Source: `src/resources/registers.ts` · 22 operations · Request and error types: namespace `Registers`
 
 **Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `compabase`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
-
-### getCeidgNipByNipFacilities
-
-- **Signature**: `getCeidgNipByNipFacilities(request: Registers.GetCeidgNipByNipFacilitiesRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCeidgNipByNipFacilitiesError>`
-- **Wire**: `GET /ceidg/nip/{nip}/facilities`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCeidgNipByNipFacilitiesError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
-
-**Fields** — `Registers.GetCeidgNipByNipFacilitiesRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `nip` | `path` | `string` | yes |
-
-| Type | Schema value | Source |
-| --- | --- | --- |
-| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
-### getCeidgNipByNipMarketEnvironment
-
-- **Signature**: `getCeidgNipByNipMarketEnvironment(request: Registers.GetCeidgNipByNipMarketEnvironmentRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCeidgNipByNipMarketEnvironmentError>`
-- **Wire**: `GET /ceidg/nip/{nip}/market-environment`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCeidgNipByNipMarketEnvironmentError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [401] `ErrorResponse` · `"error404"` [404] no body · `"undeclared"` [any other] `rawBody: ArrayBuffer`
-
-**Fields** — `Registers.GetCeidgNipByNipMarketEnvironmentRequest` (2):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `nip` | `path` | `string` | yes |
-| `lang` | `query` | `LangVariantImzano` | no |
-
-| Type | Schema value | Source |
-| --- | --- | --- |
-| `LangVariantImzano` | `langVariantImzanoSchema` | `src/models/lang-variant-imzano.ts` |
-| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCeidgNipByNipNfzQueues
 
@@ -91,26 +49,6 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 | --- | --- | --- |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
-### getCeidgNipByNipTransportLicenses
-
-- **Signature**: `getCeidgNipByNipTransportLicenses(request: Registers.GetCeidgNipByNipTransportLicensesRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCeidgNipByNipTransportLicensesError>`
-- **Wire**: `GET /ceidg/nip/{nip}/transport-licenses`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCeidgNipByNipTransportLicensesError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
-
-**Fields** — `Registers.GetCeidgNipByNipTransportLicensesRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `nip` | `path` | `string` | yes |
-
-| Type | Schema value | Source |
-| --- | --- | --- |
-| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
 ### getCeidgNipByNipWebsiteFacts
 
 - **Signature**: `getCeidgNipByNipWebsiteFacts(request: Registers.GetCeidgNipByNipWebsiteFactsRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCeidgNipByNipWebsiteFactsError>`
@@ -130,21 +68,6 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
-### getCompaniesKrsByKrsArticles
-
-- **Signature**: `getCompaniesKrsByKrsArticles(request: Registers.GetCompaniesKrsByKrsArticlesRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, ApiError>`
-- **Wire**: `GET /companies/krs/{krs}/articles`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"` — untyped, `payload.kind` always `"undeclared"`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsArticlesRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
 
 ### getCompaniesKrsByKrsBeneficiaries
 
@@ -167,33 +90,13 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 | `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
-### getCompaniesKrsByKrsCorporateTax
-
-- **Signature**: `getCompaniesKrsByKrsCorporateTax(request: Registers.GetCompaniesKrsByKrsCorporateTaxRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsCorporateTaxError>`
-- **Wire**: `GET /companies/krs/{krs}/corporate-tax`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsCorporateTaxError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsCorporateTaxRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
-
-| Type | Schema value | Source |
-| --- | --- | --- |
-| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
 ### getCompaniesKrsByKrsCourtGazette
 
-- **Signature**: `getCompaniesKrsByKrsCourtGazette(request: Registers.GetCompaniesKrsByKrsCourtGazetteRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsCourtGazetteError>`
+- **Signature**: `getCompaniesKrsByKrsCourtGazette(request: Registers.GetCompaniesKrsByKrsCourtGazetteRequest, options?: RequestOptions): ApiPromise<CompaniesKrsCourtGazetteResponse, Registers.GetCompaniesKrsByKrsCourtGazetteError>`
 - **Wire**: `GET /companies/krs/{krs}/court-gazette`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsCourtGazetteResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsCourtGazetteError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -205,16 +108,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsCourtGazetteResponse` | `companiesKrsCourtGazetteResponseSchema` | `src/models/companies-krs-court-gazette-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsEnergyLicenses
 
-- **Signature**: `getCompaniesKrsByKrsEnergyLicenses(request: Registers.GetCompaniesKrsByKrsEnergyLicensesRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEnergyLicensesError>`
+- **Signature**: `getCompaniesKrsByKrsEnergyLicenses(request: Registers.GetCompaniesKrsByKrsEnergyLicensesRequest, options?: RequestOptions): ApiPromise<CompaniesKrsEnergyLicensesResponse, Registers.GetCompaniesKrsByKrsEnergyLicensesError>`
 - **Wire**: `GET /companies/krs/{krs}/energy-licenses`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsEnergyLicensesResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsEnergyLicensesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -226,16 +129,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsEnergyLicensesResponse` | `companiesKrsEnergyLicensesResponseSchema` | `src/models/companies-krs-energy-licenses-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsEuFunds
 
-- **Signature**: `getCompaniesKrsByKrsEuFunds(request: Registers.GetCompaniesKrsByKrsEuFundsRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEuFundsError>`
+- **Signature**: `getCompaniesKrsByKrsEuFunds(request: Registers.GetCompaniesKrsByKrsEuFundsRequest, options?: RequestOptions): ApiPromise<CompaniesKrsEuFundsResponse, Registers.GetCompaniesKrsByKrsEuFundsError>`
 - **Wire**: `GET /companies/krs/{krs}/eu-funds`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsEuFundsResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsEuFundsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -247,16 +150,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsEuFundsResponse` | `companiesKrsEuFundsResponseSchema` | `src/models/companies-krs-eu-funds-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsEuGrants
 
-- **Signature**: `getCompaniesKrsByKrsEuGrants(request: Registers.GetCompaniesKrsByKrsEuGrantsRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsEuGrantsError>`
+- **Signature**: `getCompaniesKrsByKrsEuGrants(request: Registers.GetCompaniesKrsByKrsEuGrantsRequest, options?: RequestOptions): ApiPromise<CompaniesKrsEuGrantsResponse, Registers.GetCompaniesKrsByKrsEuGrantsError>`
 - **Wire**: `GET /companies/krs/{krs}/eu-grants`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsEuGrantsResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsEuGrantsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -268,36 +171,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
-| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
-### getCompaniesKrsByKrsFacilities
-
-- **Signature**: `getCompaniesKrsByKrsFacilities(request: Registers.GetCompaniesKrsByKrsFacilitiesRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsFacilitiesError>`
-- **Wire**: `GET /companies/krs/{krs}/facilities`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsFacilitiesError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsFacilitiesRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
-
-| Type | Schema value | Source |
-| --- | --- | --- |
+| `CompaniesKrsEuGrantsResponse` | `companiesKrsEuGrantsResponseSchema` | `src/models/companies-krs-eu-grants-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsFilingTimeliness
 
-- **Signature**: `getCompaniesKrsByKrsFilingTimeliness(request: Registers.GetCompaniesKrsByKrsFilingTimelinessRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsFilingTimelinessError>`
+- **Signature**: `getCompaniesKrsByKrsFilingTimeliness(request: Registers.GetCompaniesKrsByKrsFilingTimelinessRequest, options?: RequestOptions): ApiPromise<CompaniesKrsFilingTimelinessResponse, Registers.GetCompaniesKrsByKrsFilingTimelinessError>`
 - **Wire**: `GET /companies/krs/{krs}/filing-timeliness`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsFilingTimelinessResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsFilingTimelinessError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -309,16 +192,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsFilingTimelinessResponse` | `companiesKrsFilingTimelinessResponseSchema` | `src/models/companies-krs-filing-timeliness-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsFinancialLicenses
 
-- **Signature**: `getCompaniesKrsByKrsFinancialLicenses(request: Registers.GetCompaniesKrsByKrsFinancialLicensesRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsFinancialLicensesError>`
+- **Signature**: `getCompaniesKrsByKrsFinancialLicenses(request: Registers.GetCompaniesKrsByKrsFinancialLicensesRequest, options?: RequestOptions): ApiPromise<CompaniesKrsFinancialLicensesResponse, Registers.GetCompaniesKrsByKrsFinancialLicensesError>`
 - **Wire**: `GET /companies/krs/{krs}/financial-licenses`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsFinancialLicensesResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsFinancialLicensesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -330,7 +213,7 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsFinancialLicensesResponse` | `companiesKrsFinancialLicensesResponseSchema` | `src/models/companies-krs-financial-licenses-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsGpw
@@ -357,11 +240,11 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 ### getCompaniesKrsByKrsInsolvency
 
-- **Signature**: `getCompaniesKrsByKrsInsolvency(request: Registers.GetCompaniesKrsByKrsInsolvencyRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsInsolvencyError>`
+- **Signature**: `getCompaniesKrsByKrsInsolvency(request: Registers.GetCompaniesKrsByKrsInsolvencyRequest, options?: RequestOptions): ApiPromise<CompaniesKrsInsolvencyResponse, Registers.GetCompaniesKrsByKrsInsolvencyError>`
 - **Wire**: `GET /companies/krs/{krs}/insolvency`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsInsolvencyResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsInsolvencyError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -373,29 +256,8 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsInsolvencyResponse` | `companiesKrsInsolvencyResponseSchema` | `src/models/companies-krs-insolvency-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
-### getCompaniesKrsByKrsMarketEnvironment
-
-- **Signature**: `getCompaniesKrsByKrsMarketEnvironment(request: Registers.GetCompaniesKrsByKrsMarketEnvironmentRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsMarketEnvironmentError>`
-- **Wire**: `GET /companies/krs/{krs}/market-environment`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsMarketEnvironmentError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error404"` [404] no body · `"undeclared"` [any other] `rawBody: ArrayBuffer`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsMarketEnvironmentRequest` (2):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
-| `lang` | `query` | `LangVariantImzano` | no |
-
-| Type | Schema value | Source |
-| --- | --- | --- |
-| `LangVariantImzano` | `langVariantImzanoSchema` | `src/models/lang-variant-imzano.ts` |
 
 ### getCompaniesKrsByKrsNfzContracts
 
@@ -442,11 +304,11 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 ### getCompaniesKrsByKrsProcurementCounterparties
 
-- **Signature**: `getCompaniesKrsByKrsProcurementCounterparties(request: Registers.GetCompaniesKrsByKrsProcurementCounterpartiesRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError>`
+- **Signature**: `getCompaniesKrsByKrsProcurementCounterparties(request: Registers.GetCompaniesKrsByKrsProcurementCounterpartiesRequest, options?: RequestOptions): ApiPromise<CompaniesKrsProcurementCounterpartiesResponse, Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError>`
 - **Wire**: `GET /companies/krs/{krs}/procurement-counterparties`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsProcurementCounterpartiesResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsProcurementCounterpartiesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -458,31 +320,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsProcurementCounterpartiesResponse` | `companiesKrsProcurementCounterpartiesResponseSchema` | `src/models/companies-krs-procurement-counterparties-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
-### getCompaniesKrsByKrsProcurementDisputes
-
-- **Signature**: `getCompaniesKrsByKrsProcurementDisputes(request: Registers.GetCompaniesKrsByKrsProcurementDisputesRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, ApiError>`
-- **Wire**: `GET /companies/krs/{krs}/procurement-disputes`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"` — untyped, `payload.kind` always `"undeclared"`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsProcurementDisputesRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
 
 ### getCompaniesKrsByKrsPublicAid
 
-- **Signature**: `getCompaniesKrsByKrsPublicAid(request: Registers.GetCompaniesKrsByKrsPublicAidRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsPublicAidError>`
+- **Signature**: `getCompaniesKrsByKrsPublicAid(request: Registers.GetCompaniesKrsByKrsPublicAidRequest, options?: RequestOptions): ApiPromise<CompaniesKrsPublicAidResponse, Registers.GetCompaniesKrsByKrsPublicAidError>`
 - **Wire**: `GET /companies/krs/{krs}/public-aid`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsPublicAidResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsPublicAidError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -494,66 +341,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsPublicAidResponse` | `companiesKrsPublicAidResponseSchema` | `src/models/companies-krs-public-aid-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
-### getCompaniesKrsByKrsPublicBenefit
-
-- **Signature**: `getCompaniesKrsByKrsPublicBenefit(request: Registers.GetCompaniesKrsByKrsPublicBenefitRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsPublicBenefitError>`
-- **Wire**: `GET /companies/krs/{krs}/public-benefit`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsPublicBenefitError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsPublicBenefitRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
-
-| Type | Schema value | Source |
-| --- | --- | --- |
-| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
-### getCompaniesKrsByKrsPublicContracts
-
-- **Signature**: `getCompaniesKrsByKrsPublicContracts(request: Registers.GetCompaniesKrsByKrsPublicContractsRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, ApiError>`
-- **Wire**: `GET /companies/krs/{krs}/public-contracts`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"` — untyped, `payload.kind` always `"undeclared"`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsPublicContractsRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
-
-### getCompaniesKrsByKrsRailPunctuality
-
-- **Signature**: `getCompaniesKrsByKrsRailPunctuality(request: Registers.GetCompaniesKrsByKrsRailPunctualityRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, ApiError>`
-- **Wire**: `GET /companies/krs/{krs}/rail-punctuality`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"` — untyped, `payload.kind` always `"undeclared"`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsRailPunctualityRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
 
 ### getCompaniesKrsByKrsRealEstate
 
-- **Signature**: `getCompaniesKrsByKrsRealEstate(request: Registers.GetCompaniesKrsByKrsRealEstateRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsRealEstateError>`
+- **Signature**: `getCompaniesKrsByKrsRealEstate(request: Registers.GetCompaniesKrsByKrsRealEstateRequest, options?: RequestOptions): ApiPromise<CompaniesKrsRealEstateResponse, Registers.GetCompaniesKrsByKrsRealEstateError>`
 - **Wire**: `GET /companies/krs/{krs}/real-estate`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsRealEstateResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsRealEstateError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -565,7 +362,7 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsRealEstateResponse` | `companiesKrsRealEstateResponseSchema` | `src/models/companies-krs-real-estate-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsSanctions
@@ -591,11 +388,11 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 ### getCompaniesKrsByKrsSecuredLiabilities
 
-- **Signature**: `getCompaniesKrsByKrsSecuredLiabilities(request: Registers.GetCompaniesKrsByKrsSecuredLiabilitiesRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError>`
+- **Signature**: `getCompaniesKrsByKrsSecuredLiabilities(request: Registers.GetCompaniesKrsByKrsSecuredLiabilitiesRequest, options?: RequestOptions): ApiPromise<CompaniesKrsSecuredLiabilitiesResponse, Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError>`
 - **Wire**: `GET /companies/krs/{krs}/secured-liabilities`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsSecuredLiabilitiesResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsSecuredLiabilitiesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -607,16 +404,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsSecuredLiabilitiesResponse` | `companiesKrsSecuredLiabilitiesResponseSchema` | `src/models/companies-krs-secured-liabilities-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsTenders
 
-- **Signature**: `getCompaniesKrsByKrsTenders(request: Registers.GetCompaniesKrsByKrsTendersRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsTendersError>`
+- **Signature**: `getCompaniesKrsByKrsTenders(request: Registers.GetCompaniesKrsByKrsTendersRequest, options?: RequestOptions): ApiPromise<CompaniesKrsTendersResponse, Registers.GetCompaniesKrsByKrsTendersError>`
 - **Wire**: `GET /companies/krs/{krs}/tenders`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsTendersResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsTendersError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -628,51 +425,16 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
-| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
-
-### getCompaniesKrsByKrsTrademarks
-
-- **Signature**: `getCompaniesKrsByKrsTrademarks(request: Registers.GetCompaniesKrsByKrsTrademarksRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, ApiError>`
-- **Wire**: `GET /companies/krs/{krs}/trademarks`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"` — untyped, `payload.kind` always `"undeclared"`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsTrademarksRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
-
-### getCompaniesKrsByKrsTransportLicenses
-
-- **Signature**: `getCompaniesKrsByKrsTransportLicenses(request: Registers.GetCompaniesKrsByKrsTransportLicensesRequest, options?: RequestOptions): ApiPromise<Record<string, unknown>, Registers.GetCompaniesKrsByKrsTransportLicensesError>`
-- **Wire**: `GET /companies/krs/{krs}/transport-licenses`
-- **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
-- **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `Record<string, unknown>` — a bare `application/json` map; the success type *is* the map
-- **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsTransportLicensesError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
-
-**Fields** — `Registers.GetCompaniesKrsByKrsTransportLicensesRequest` (1):
-
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `krs` | `path` | `string` | yes |
-
-| Type | Schema value | Source |
-| --- | --- | --- |
+| `CompaniesKrsTendersResponse` | `companiesKrsTendersResponseSchema` | `src/models/companies-krs-tenders-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsWasteRegistry
 
-- **Signature**: `getCompaniesKrsByKrsWasteRegistry(request: Registers.GetCompaniesKrsByKrsWasteRegistryRequest, options?: RequestOptions): ApiPromise<CompaniesKrsBeneficiariesResponse, Registers.GetCompaniesKrsByKrsWasteRegistryError>`
+- **Signature**: `getCompaniesKrsByKrsWasteRegistry(request: Registers.GetCompaniesKrsByKrsWasteRegistryRequest, options?: RequestOptions): ApiPromise<CompaniesKrsWasteRegistryResponse, Registers.GetCompaniesKrsByKrsWasteRegistryError>`
 - **Wire**: `GET /companies/krs/{krs}/waste-registry`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesKrsBeneficiariesResponse`
+- **Returns**: `CompaniesKrsWasteRegistryResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Registers.GetCompaniesKrsByKrsWasteRegistryError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -684,7 +446,7 @@ Accessor: `client.registers` · Source: `src/resources/registers.ts` · 35 opera
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesKrsBeneficiariesResponse` | `companiesKrsBeneficiariesResponseSchema` | `src/models/companies-krs-beneficiaries-response.ts` |
+| `CompaniesKrsWasteRegistryResponse` | `companiesKrsWasteRegistryResponseSchema` | `src/models/companies-krs-waste-registry-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsWebsiteFacts

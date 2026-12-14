@@ -1,13 +1,17 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { changeSchema, type Change } from "./change.js";
-import { company1Schema, type Company1 } from "./company1.js";
+import {
+  companyCompabaseWatchlistApiSchema,
+  type CompanyCompabaseWatchlistApi,
+} from "./company-compabase-watchlist-api.js";
 import { eventSchema, type Event } from "./event.js";
 
 /** Payload POSTed to your webhook URL when a watched company changes. */
 export type WatchlistWebhookEvent = {
+  /** Event type (also sent in the `X-Compabase-Event` header). */
   event: Event;
-  company: Company1;
+  company: CompanyCompabaseWatchlistApi;
   detectedAt: Date;
   /** Field-level changes, when the event has them. */
   changes?: Change[];
@@ -26,7 +30,7 @@ export type WatchlistWebhookEvent = {
 export const watchlistWebhookEventSchema: Schema<WatchlistWebhookEvent> = s.object<WatchlistWebhookEvent>(
   {
     event: eventSchema,
-    company: company1Schema,
+    company: companyCompabaseWatchlistApiSchema,
     detectedAt: s.dateTime(),
     changes: s.optional(s.array(s.lazy(() => changeSchema))),
     registry: s.optional(s.string()),

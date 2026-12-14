@@ -18,23 +18,23 @@ Accessor: `client.companies` · Source: `src/resources/companies.ts` · 9 operat
 
 **Fields** — `Companies.GetCeidgNipByNipRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `nip` | `path` | `string` | yes |
-| `locale` | `query` | `LocaleGetCeidgNipByNip` | no |
+| Field | Channel | Type | Req | Default |
+| --- | --- | --- | --- | --- |
+| `nip` | `path` | `string` | yes | — |
+| `locale` | `query` | `Locale` | no | `Locale.En` |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `LocaleGetCeidgNipByNip` | `localeGetCeidgNipByNipSchema` | `src/models/locale-get-ceidg-nip-by-nip.ts` |
+| `Locale` | `localeSchema` | `src/models/locale.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompanies
 
-- **Signature**: `getCompanies(request?: Companies.GetCompaniesRequest, options?: RequestOptions): ApiPromise<CompaniesResponse, Companies.GetCompaniesError>`
+- **Signature**: `getCompanies(request?: Companies.GetCompaniesRequest, options?: RequestOptions): ApiPromise<CompanyListResponse, Companies.GetCompaniesError>`
 - **Wire**: `GET /companies`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesResponse`
+- **Returns**: `CompanyListResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Companies.GetCompaniesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [401] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -49,7 +49,7 @@ Accessor: `client.companies` · Source: `src/resources/companies.ts` · 9 operat
 | `cursor` | `query` | — | `string` | no | — |
 | `pkd` | `query` | — | `string` | no | — |
 | `primaryOnly` | `query` | `primary_only` | `boolean` | no | `true` |
-| `currency` | `query` | — | `CurrencyVariantThixfy` | no | — |
+| `currency` | `query` | — | `Currency` | no | `Currency.Pln` |
 | `voivodeship` | `query` | — | `string` | no | — |
 | `postalCode` | `query` | `postal_code` | `string` | no | — |
 | `city` | `query` | — | `string` | no | — |
@@ -85,15 +85,15 @@ Accessor: `client.companies` · Source: `src/resources/companies.ts` · 9 operat
 | `legalForm` | `query` | `legal_form` | `string` | no | — |
 | `hasEmail` | `query` | `has_email` | `boolean` | no | — |
 | `hasWebsite` | `query` | `has_website` | `boolean` | no | — |
-| `sort` | `query` | — | `SortGetCompanies` | no | — |
-| `dir` | `query` | — | `DirGetCompanies` | no | — |
+| `sort` | `query` | — | `Sort` | no | — |
+| `dir` | `query` | — | `Dir` | no | `Dir.Desc` |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CurrencyVariantThixfy` | `currencyVariantThixfySchema` | `src/models/currency-variant-thixfy.ts` |
-| `SortGetCompanies` | `sortGetCompaniesSchema` | `src/models/sort-get-companies.ts` |
-| `DirGetCompanies` | `dirGetCompaniesSchema` | `src/models/dir-get-companies.ts` |
-| `CompaniesResponse` | `companiesResponseSchema` | `src/models/companies-response.ts` |
+| `Currency` | `currencySchema` | `src/models/currency.ts` |
+| `Sort` | `sortSchema` | `src/models/sort.ts` |
+| `Dir` | `dirSchema` | `src/models/dir.ts` |
+| `CompanyListResponse` | `companyListResponseSchema` | `src/models/company-list-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesCount
@@ -114,7 +114,7 @@ Accessor: `client.companies` · Source: `src/resources/companies.ts` · 9 operat
 | `keywords` | `query` | — | `string` | no | — |
 | `pkd` | `query` | — | `string` | no | — |
 | `primaryOnly` | `query` | `primary_only` | `boolean` | no | `true` |
-| `currency` | `query` | — | `CurrencyVariantThixfy` | no | — |
+| `currency` | `query` | — | `Currency` | no | `Currency.Pln` |
 | `voivodeship` | `query` | — | `string` | no | — |
 | `postalCode` | `query` | `postal_code` | `string` | no | — |
 | `city` | `query` | — | `string` | no | — |
@@ -153,17 +153,17 @@ Accessor: `client.companies` · Source: `src/resources/companies.ts` · 9 operat
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CurrencyVariantThixfy` | `currencyVariantThixfySchema` | `src/models/currency-variant-thixfy.ts` |
+| `Currency` | `currencySchema` | `src/models/currency.ts` |
 | `CompanyCountResponse` | `companyCountResponseSchema` | `src/models/company-count-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesExport
 
-- **Signature**: `getCompaniesExport(request?: Companies.GetCompaniesExportRequest, options?: RequestOptions): ApiPromise<CompaniesExportResponse, Companies.GetCompaniesExportError>`
+- **Signature**: `getCompaniesExport(request?: Companies.GetCompaniesExportRequest, options?: RequestOptions): ApiPromise<CompanyListResponse, Companies.GetCompaniesExportError>`
 - **Wire**: `GET /companies/export`
 - **Auth**: any of `apiKeyAuth`, `bearerAuth` — the first one configured is sent
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `CompaniesExportResponse`
+- **Returns**: `CompanyListResponse`
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Companies.GetCompaniesExportError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -186,7 +186,7 @@ Accessor: `client.companies` · Source: `src/resources/companies.ts` · 9 operat
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `CompaniesExportResponse` | `companiesExportResponseSchema` | `src/models/companies-export-response.ts` |
+| `CompanyListResponse` | `companyListResponseSchema` | `src/models/company-list-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrs
@@ -199,16 +199,14 @@ Accessor: `client.companies` · Source: `src/resources/companies.ts` · 9 operat
 - **Error**: `CompabaseError` with `kind: "api"`, an instance of `Companies.GetCompaniesKrsByKrsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [404] `ErrorResponse` · `"errorResponse2"` [400] `ErrorResponse` · `"errorResponse3"` [401] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Companies.GetCompaniesKrsByKrsRequest` (2):
+**Fields** — `Companies.GetCompaniesKrsByKrsRequest` (1):
 
 | Field | Channel | Type | Req |
 | --- | --- | --- | --- |
 | `krs` | `path` | `string` | yes |
-| `lang` | `query` | `LangGetCompaniesKrsByKrs` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `LangGetCompaniesKrsByKrs` | `langGetCompaniesKrsByKrsSchema` | `src/models/lang-get-companies-krs-by-krs.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getCompaniesKrsByKrsConnections

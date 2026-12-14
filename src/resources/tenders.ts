@@ -6,17 +6,14 @@ import { anyAuth } from "../core/auth/schemes.js";
 import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
-import { currencyGetTendersSchema, type CurrencyGetTenders } from "../models/currency-get-tenders.js";
+import { currencySchema, type Currency } from "../models/currency.js";
 import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  industryGetTendersAwardsSchema,
-  type IndustryGetTendersAwards,
-} from "../models/industry-get-tenders-awards.js";
-import { kind1GetTendersSchema, type Kind1GetTenders } from "../models/kind1-get-tenders.js";
-import { limitGetTendersSchema, type LimitGetTenders } from "../models/limit-get-tenders.js";
-import { minGetTendersAwardsSchema, type MinGetTendersAwards } from "../models/min-get-tenders-awards.js";
-import { sourceGetTendersSchema, type SourceGetTenders } from "../models/source-get-tenders.js";
-import { statusGetTendersSchema, type StatusGetTenders } from "../models/status-get-tenders.js";
+import { industrySchema, type Industry } from "../models/industry.js";
+import { kindSchema, type Kind } from "../models/kind.js";
+import { limitSchema, type Limit } from "../models/limit.js";
+import { minSchema, type Min } from "../models/min.js";
+import { sourceSchema, type Source } from "../models/source.js";
+import { statusSchema, type Status } from "../models/status.js";
 import type { Servers } from "../servers.js";
 
 export class Tenders {
@@ -31,7 +28,7 @@ export class Tenders {
   }
 
   /**
-   * getTenders
+   * Public tenders in Poland (BZP + TED)
    *
    * @remarks
    * Polish public tenders — national notices from the Public Procurement Bulletin (BZP) and
@@ -58,21 +55,17 @@ export class Tenders {
         auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
         pathParams: [],
         query: [
-          { name: "status", value: request.status, schema: s.optional(s.lazy(() => statusGetTendersSchema)) },
+          { name: "status", value: request.status, schema: s.optional(s.lazy(() => statusSchema)) },
           { name: "industry", value: request.industry, schema: s.optional(s.string()) },
-          { name: "source", value: request.source, schema: s.optional(s.lazy(() => sourceGetTendersSchema)) },
+          { name: "source", value: request.source, schema: s.optional(s.lazy(() => sourceSchema)) },
           { name: "region", value: request.region, schema: s.optional(s.string()) },
           { name: "city", value: request.city, schema: s.optional(s.string()) },
           { name: "postal", value: request.postal, schema: s.optional(s.string()) },
-          { name: "kind", value: request.kind, schema: s.optional(s.lazy(() => kind1GetTendersSchema)) },
+          { name: "kind", value: request.kind, schema: s.optional(s.lazy(() => kindSchema)) },
           { name: "value_min", value: request.valueMin, schema: s.optional(s.float64()) },
           { name: "value_max", value: request.valueMax, schema: s.optional(s.float64()) },
-          {
-            name: "currency",
-            value: request.currency,
-            schema: s.optional(s.lazy(() => currencyGetTendersSchema)),
-          },
-          { name: "limit", value: request.limit, schema: s.optional(s.lazy(() => limitGetTendersSchema)) },
+          { name: "currency", value: request.currency, schema: s.optional(s.lazy(() => currencySchema)) },
+          { name: "limit", value: request.limit, schema: s.optional(s.lazy(() => limitSchema)) },
           { name: "offset", value: request.offset, schema: s.optional(s.int()) },
         ],
         headers: [],
@@ -87,7 +80,7 @@ export class Tenders {
   }
 
   /**
-   * getTendersAwards
+   * Largest recent contract awards
    *
    * @remarks
    * Largest recent public contract awards in Poland with the winning company (KRS when matched).
@@ -112,12 +105,8 @@ export class Tenders {
         auth: anyAuth(this.#auth.apiKeyAuth, this.#auth.bearerAuth),
         pathParams: [],
         query: [
-          {
-            name: "industry",
-            value: request.industry,
-            schema: s.optional(s.lazy(() => industryGetTendersAwardsSchema)),
-          },
-          { name: "min", value: request.min, schema: s.optional(s.lazy(() => minGetTendersAwardsSchema)) },
+          { name: "industry", value: request.industry, schema: s.optional(s.lazy(() => industrySchema)) },
+          { name: "min", value: request.min, schema: s.optional(s.lazy(() => minSchema)) },
         ],
         headers: [],
         body: { kind: "empty" },
@@ -134,11 +123,11 @@ export class Tenders {
 export namespace Tenders {
   export type GetTendersRequest = {
     /** Open tenders or awarded contracts. */
-    status?: StatusGetTenders;
+    status?: Status;
     /** CPV group or 2-digit CPV division. */
     industry?: string;
     /** National (BZP) or EU (TED) notices. */
-    source?: SourceGetTenders;
+    source?: Source;
     /** Voivodeship. */
     region?: string;
     /** City of the contracting authority. */
@@ -146,15 +135,15 @@ export namespace Tenders {
     /** Postal code prefix. */
     postal?: string;
     /** Contract type. */
-    kind?: Kind1GetTenders;
+    kind?: Kind;
     /** Minimum estimated value (in `currency`). */
     valueMin?: number;
     /** Maximum estimated value (in `currency`). */
     valueMax?: number;
     /** Currency of value filters and returned values. */
-    currency?: CurrencyGetTenders;
+    currency?: Currency;
     /** Page size. */
-    limit?: LimitGetTenders;
+    limit?: Limit;
     /** Zero-based offset (max 2000). */
     offset?: number;
   };
@@ -175,9 +164,9 @@ export namespace Tenders {
 
   export type GetTendersAwardsRequest = {
     /** Industry filter. */
-    industry?: IndustryGetTendersAwards;
+    industry?: Industry;
     /** Minimum contract value in PLN (default 1000000). */
-    min?: MinGetTendersAwards;
+    min?: Min;
   };
 
   export class GetTendersAwardsError extends ApiError {

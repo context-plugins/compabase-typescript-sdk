@@ -16,7 +16,7 @@ export class Health {
   }
 
   /**
-   * getHealth
+   * API v1 health
    *
    * @remarks
    * Public uptime/status endpoint for API v1 (no API key required).

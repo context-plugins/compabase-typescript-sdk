@@ -7,7 +7,7 @@ import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import { langGetNewsSchema, type LangGetNews } from "../models/lang-get-news.js";
+import { localeSchema, type Locale } from "../models/locale.js";
 import type { Servers } from "../servers.js";
 
 export class News {
@@ -22,7 +22,7 @@ export class News {
   }
 
   /**
-   * getCompaniesKrsByKrsNews
+   * Company news & UGC
    *
    * @remarks
    * Published news articles and optional claimed description / logo from company UGC. Coverage is
@@ -60,7 +60,7 @@ export class News {
   }
 
   /**
-   * getNews
+   * Latest company news feed
    *
    * @remarks
    * Latest news published by Polish companies on their own websites, newest first, with the company
@@ -89,7 +89,7 @@ export class News {
           { name: "since", value: request.since, schema: s.optional(s.string()) },
           { name: "pkd", value: request.pkd, schema: s.optional(s.string()) },
           { name: "city", value: request.city, schema: s.optional(s.string()) },
-          { name: "locale", value: request.locale, schema: s.optional(s.lazy(() => langGetNewsSchema)) },
+          { name: "locale", value: request.locale, schema: s.optional(s.lazy(() => localeSchema)) },
           { name: "limit", value: request.limit, schema: s.optional(s.int()) },
           { name: "offset", value: request.offset, schema: s.optional(s.int()) },
         ],
@@ -136,7 +136,7 @@ export namespace News {
     /** Company seat city. */
     city?: string;
     /** Language of the returned titles. */
-    locale?: LangGetNews;
+    locale?: Locale;
     /** Page size, 1–100 (default 50). */
     limit?: number;
     /** Zero-based offset (max 5000). */

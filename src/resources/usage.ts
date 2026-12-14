@@ -21,7 +21,7 @@ export class Usage {
   }
 
   /**
-   * getUsage
+   * Monthly quota usage for this API key
    *
    * @remarks
    * Returns how many requests this key has used in the current UTC calendar month against its

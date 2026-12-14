@@ -44,12 +44,12 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 2 operations · Re
 | `since` | `query` | `string` | no |
 | `pkd` | `query` | `string` | no |
 | `city` | `query` | `string` | no |
-| `locale` | `query` | `LangGetNews` | no |
+| `locale` | `query` | `Locale` | no |
 | `limit` | `query` | `number` | no |
 | `offset` | `query` | `number` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `LangGetNews` | `langGetNewsSchema` | `src/models/lang-get-news.ts` |
+| `Locale` | `localeSchema` | `src/models/locale.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

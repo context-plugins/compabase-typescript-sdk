@@ -20,26 +20,26 @@ Accessor: `client.tenders` · Source: `src/resources/tenders.ts` · 2 operations
 
 | Field | Channel | Wire | Type | Req |
 | --- | --- | --- | --- | --- |
-| `status` | `query` | — | `StatusGetTenders` | no |
+| `status` | `query` | — | `Status` | no |
 | `industry` | `query` | — | `string` | no |
-| `source` | `query` | — | `SourceGetTenders` | no |
+| `source` | `query` | — | `Source` | no |
 | `region` | `query` | — | `string` | no |
 | `city` | `query` | — | `string` | no |
 | `postal` | `query` | — | `string` | no |
-| `kind` | `query` | — | `Kind1GetTenders` | no |
+| `kind` | `query` | — | `Kind` | no |
 | `valueMin` | `query` | `value_min` | `number` | no |
 | `valueMax` | `query` | `value_max` | `number` | no |
-| `currency` | `query` | — | `CurrencyGetTenders` | no |
-| `limit` | `query` | — | `LimitGetTenders` | no |
+| `currency` | `query` | — | `Currency` | no |
+| `limit` | `query` | — | `Limit` | no |
 | `offset` | `query` | — | `number` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `StatusGetTenders` | `statusGetTendersSchema` | `src/models/status-get-tenders.ts` |
-| `SourceGetTenders` | `sourceGetTendersSchema` | `src/models/source-get-tenders.ts` |
-| `Kind1GetTenders` | `kind1GetTendersSchema` | `src/models/kind1-get-tenders.ts` |
-| `CurrencyGetTenders` | `currencyGetTendersSchema` | `src/models/currency-get-tenders.ts` |
-| `LimitGetTenders` | `limitGetTendersSchema` | `src/models/limit-get-tenders.ts` |
+| `Status` | `statusSchema` | `src/models/status.ts` |
+| `Source` | `sourceSchema` | `src/models/source.ts` |
+| `Kind` | `kindSchema` | `src/models/kind.ts` |
+| `Currency` | `currencySchema` | `src/models/currency.ts` |
+| `Limit` | `limitSchema` | `src/models/limit.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getTendersAwards
@@ -56,12 +56,12 @@ Accessor: `client.tenders` · Source: `src/resources/tenders.ts` · 2 operations
 
 | Field | Channel | Type | Req |
 | --- | --- | --- | --- |
-| `industry` | `query` | `IndustryGetTendersAwards` | no |
-| `min` | `query` | `MinGetTendersAwards` | no |
+| `industry` | `query` | `Industry` | no |
+| `min` | `query` | `Min` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `IndustryGetTendersAwards` | `industryGetTendersAwardsSchema` | `src/models/industry-get-tenders-awards.ts` |
-| `MinGetTendersAwards` | `minGetTendersAwardsSchema` | `src/models/min-get-tenders-awards.ts` |
+| `Industry` | `industrySchema` | `src/models/industry.ts` |
+| `Min` | `minSchema` | `src/models/min.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

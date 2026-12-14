@@ -30,7 +30,7 @@ export class Persons {
   }
 
   /**
-   * getPersonsByPersonIdConnections
+   * Company connections for a person
    *
    * @remarks
    * Returns all companies linked to the given person together with the relationship type and role
@@ -70,7 +70,7 @@ export class Persons {
   }
 
   /**
-   * getPersonsSearch
+   * Search persons by name
    *
    * @remarks
    * Searches for natural persons by name (first name, last name, or both). Returns a deduplicated
